@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'unsafe-inline'; img-src data:; connect-src https://myyqbqnkxflqwpykfsnn.supabase.co; base-uri 'none'; form-action 'none'">
+<title>Startly – Start a real business</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233B4BDB'/%3E%3Cpath d='M14 46H26V34H38V22H46' fill='none' stroke='white' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='16' r='5' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#F7F8FA;--card:#fff;--ink:#0B1220;--mut:#556070;--line:#E3E6EB;--acc:#3B4BDB;--soft:#EEF0FF;--onacc:#fff;--bad:#B42318;--badbg:#FEF3F2;--ok:#067647;--okbg:#ECFDF3;--warnbg:#FFFAEB;--warn:#B54708;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root{--bg:#0B0E14;--card:#131720;--ink:#EEF0F4;--mut:#9AA3B2;--line:#252B38;--acc:#8B9BFF;--soft:#1A1F3A;--onacc:#0B0E14;--bad:#FDA29B;--badbg:#2A1215;--ok:#75E0A7;--okbg:#0B2217;--warnbg:#2A2010;--warn:#FEC84B}}
+*{box-sizing:border-box}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+h1,h2,h3{font-weight:600;letter-spacing:-.03em;line-height:1.1;margin:0 0 12px}h1{font-size:clamp(32px,5vw,52px)}h2{font-size:28px}h3{font-size:18px;letter-spacing:-.01em}
+header,main,footer{width:100%;max-width:1040px;margin:0 auto;padding:16px 24px}
+main{flex:1;outline:none}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand{font-weight:700;font-size:20px;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}.brand svg{width:32px;height:32px;flex:none}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav button{min-height:44px;padding:0 12px;border:0;background:none;color:var(--mut);font-weight:500;font-size:14px;font-family:inherit;border-radius:8px;cursor:pointer}
+nav button[aria-current="page"]{background:var(--soft);color:var(--acc)}
+.acct{display:flex;align-items:center;gap:10px}.acct .who{font-size:14px;color:var(--mut);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button{font-family:inherit}
+.btn{min-height:46px;padding:0 22px;border:1px solid var(--acc);border-radius:8px;background:var(--acc);color:var(--onacc);font-weight:600;font-size:15px;font-family:inherit;cursor:pointer}
+.btn.ghost{background:none;color:var(--ink);border-color:var(--line)}
+.btn.sm{min-height:44px;padding:0 14px;font-size:14px}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn:focus-visible,nav button:focus-visible,.opt:focus-visible,.link:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.link{background:none;border:0;padding:0;min-height:44px;color:var(--acc);font-weight:500;font-size:14px;font-family:inherit;text-decoration:underline;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.hero{padding:40px 0 28px}.sub{font-size:19px;color:var(--mut);max-width:640px;margin:0}
+.tag{display:inline-block;margin:0 0 20px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--mut);font-size:13px}
+.muted{color:var(--mut);margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;margin:0 0 16px;box-shadow:0 1px 2px rgba(11,18,32,.04)}
+.card.warn{background:var(--warnbg);border-color:var(--warn)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}.grid>.card{margin:0}
+.bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 16px}.bar span{display:block;height:100%;background:var(--acc)}
+.opts{display:grid;gap:10px}
+.opt{min-height:48px;padding:0 18px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-weight:500;font-size:15px;font-family:inherit;text-align:left;cursor:pointer}
+[aria-pressed="true"].opt{border-color:var(--acc);background:var(--soft);color:var(--acc)}
+ul{padding-left:20px;color:var(--mut);margin:8px 0}li{margin:4px 0}
+.gap{color:var(--ink)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:15px}.kv b{color:var(--mut);font-weight:500}
+.step{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}.step:last-child{border:0}
+input[type=checkbox]{width:20px;height:20px;margin:2px 0 0;accent-color:var(--acc);flex:none}
+input[type=number],input[type=text],input[type=email],input[type=password],select{min-height:46px;width:100%;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:16px;font-family:inherit}
+fieldset.dob{border:0;padding:0;margin:0 0 14px;min-width:0}fieldset.dob legend{font-size:14px;color:var(--mut);padding:0;margin:0 0 6px}.dob3{display:grid;grid-template-columns:1fr 1.6fr 1.2fr;gap:8px}
+label.f{display:grid;gap:6px;font-size:14px;color:var(--mut);margin:0 0 14px}
+.pw{display:flex;gap:8px;align-items:center}.pw .link{min-width:56px}
+.hint{font-size:13px;color:var(--mut);margin:-6px 0 14px}
+.note{font-size:13px;color:var(--mut);border-top:1px solid var(--line);padding-top:12px;margin-top:20px}
+.oth{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.oth input{flex:1;min-width:220px}
+.msg{margin:0 0 14px;padding:0;font-size:14px;min-height:0}
+.msg.bad,.msg.ok{padding:10px 12px;border-radius:8px}
+.msg.bad{background:var(--badbg);color:var(--bad)}
+.msg.ok{background:var(--okbg);color:var(--ok)}
+.auth{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center;padding:24px 0}
+.auth .pitch h1{max-width:520px}
+.pts{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:12px;color:var(--ink)}
+.pts li{margin:0;padding-left:28px;position:relative}
+.pts li::before{content:"";position:absolute;left:0;top:7px;width:14px;height:8px;border-left:3px solid var(--acc);border-bottom:3px solid var(--acc);transform:rotate(-45deg)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);padding:4px;border-radius:10px;margin:0 0 20px}
+.seg button{min-height:44px;border:0;border-radius:8px;background:none;color:var(--mut);font-weight:600;font-size:14px;font-family:inherit;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(11,18,32,.12)}
+.alt{margin:8px 0 0;text-align:center}
+.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.steps .card{display:flex;flex-direction:column}.steps .card .row{margin-top:auto;padding-top:16px}
+footer{font-size:13px;color:var(--mut);padding-bottom:40px}
+[hidden]{display:none!important}
+@media (max-width:820px){.auth{grid-template-columns:1fr;gap:28px}.auth>.card{order:-1}.acct .who{display:none}.acct{margin-left:auto}nav{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto}nav button{flex:none}.steps{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header id="hdr"></header>
+<main id="app" tabindex="-1"><section class="card"><p class="muted">Loading…</p></section></main>
+<footer>Planning tool for first-time founders aged 18 and older. Figures are planning estimates, not quotes or financial, legal, or tax advice. <span id="status" role="status"></span></footer>
+<noscript><p style="padding:24px">Startly needs JavaScript to run. Please turn it on and reload the page.</p></noscript>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+'use strict';
+const SB_URL='https://myyqbqnkxflqwpykfsnn.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im15eXFicW5reGZscXdweWtmc25uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NTIwNDcsImV4cCI6MjExMTQyODA0N30.ln2SJc3wq9s6C24YPLShxVZQQAJBgF4gqM38R8wAK4Y';
+const REDIR=/^https?:$/.test(location.protocol)?location.origin+location.pathname:undefined;
+const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const $=s=>document.querySelector(s);
+const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f=n=>'$'+Math.round(n||0).toLocaleString('en-US');
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
+const LOGO='<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#3B4BDB"/><path d="M14 46H26V34H38V22H46" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="16" r="5" fill="#fff"/></svg>';
+
+const MD={phys:'Physical product',dig:'Digital product',app:'App or software',svc:'Service',con:'Course or content'};
+const CH={online:'Online',local:'Local area',both:'Online and local'};
+const CU={consumer:'Individual consumers',business:'Small businesses'};
+const SK={design:'Design and creative work',writing:'Writing and content',tech:'Software and tech',sales:'Sales and communication',hands:'Hands-on making or repair',ops:'Organizing and operations'};
+const Q=[
+{k:'situation',oth:1,s:'About you',t:'What is your current situation?',o:['Full-time student','Working full-time','Working part-time','Not working right now'],v:['student','ft','pt','none']},
+{k:'experience',oth:1,s:'About you',t:'What business experience do you have?',o:['None yet','Side projects or freelance work','Helped run or ran a business'],v:['none','side','ran']},
+{k:'hours',s:'About you',t:'How many hours per week can you commit?',o:['5 or fewer','6 to 15','16 to 30','More than 30'],v:[5,10,20,35],alt:{when:a=>a.situation==='ft',o:['2 or fewer','3 to 5','6 to 10'],v:[2,4,8]}},
+{k:'budget',s:'Money',t:'How much can you invest to start?',o:['Under $300','$300 to $1,000','$1,000 to $5,000','More than $5,000'],v:[150,600,2500,7500]},
+{k:'funding',oth:1,s:'Money',t:'Where will the start-up money come from?',o:['Personal savings','Family support','Grant or scholarship','Loan'],v:['savings','family','grant','loan']},
+{k:'income',s:'Money',t:'What monthly income do you want within 12 months?',o:['Under $500','$500 to $2,000','$2,000 to $5,000','More than $5,000'],v:[500,2000,5000,8000]},
+{k:'skill',oth:1,s:'Model',t:'Which is your strongest skill?',o:['Design and creative work','Writing and content','Software and tech','Sales and communication','Hands-on making or repair','Organizing and operations'],v:['design','writing','tech','sales','hands','ops']},
+{k:'model',oth:1,s:'Model',t:'Which business model do you prefer?',o:['Physical product','Digital product','App or software','Service','Course or content'],v:['phys','dig','app','svc','con']},
+{k:'stock',s:'Model',t:'Can you pay for inventory up front?',o:['Yes','No, I want no inventory'],v:['yes','no']},
+{k:'channel',oth:1,s:'Market',t:'Where will you sell?',o:['Online','Local area','Both'],v:['online','local','both']},
+{k:'customer',oth:1,s:'Market',t:'Who will you sell to?',o:['Individual consumers','Small businesses'],v:['consumer','business']},
+{k:'audience',s:'Market',t:'How large is your existing audience?',o:['None yet','Small (under 1,000 followers or contacts)','Large (1,000+ engaged followers or contacts)'],v:['none','small','large']},
+{k:'timeline',s:'Market',t:'When do you want your first sales?',o:['Within 30 days','Within 90 days','Within 6 months'],v:[30,90,180]}
+];
+const N=[
+{id:'pod',n:'Print-on-demand apparel for one fan community',m:'phys',c:'online',s:'design',st:0,cost:150,h:5,cu:'consumer',need:0,L:30,d:'Original designs for one fan community, printed and shipped by a partner. You hold no stock.',p:'Modest margin per item after print and platform fees. Repeat buyers matter more than one-off sales.',src:'Print-on-demand partners such as Printful or Printify; storefront on Shopify or Etsy.',r:'Crowded category. Your edge is a specific community and original designs. Check trademarks before using any names or logos.',k:['Define one community and its language and interests','Create 10 original designs and check trademarks','Order and inspect samples from two partners','Set prices from full cost, fees, and shipping','Launch with 3 products and one promotion channel','Review sales, returns, and margin every week']},
+{id:'dig',n:'Digital study planners for one professional exam',m:'dig',c:'online',s:'design',st:0,cost:100,h:8,cu:'consumer',need:0,L:45,d:'Downloadable planners and trackers for one exam, such as nursing, CPA, or the bar exam.',p:'High margin per sale, but buyers pay for accuracy and trust, so content quality sets the price.',src:'Canva or Notion to create; Etsy, Gumroad, or your own site to sell.',r:'Easy to copy. A narrow exam audience and accurate content protect you. Check font and image licenses.',k:['Choose one exam and interview 5 people who took it','Build a planner around the problems they described','Get feedback from 3 people who passed the exam','Write a clear product page with a preview','Launch in one community where the exam is discussed','Collect reviews and plan a second product']},
+{id:'ecom',n:'Shopify store for one tightly defined product category',m:'phys',c:'online',s:'sales',st:1,cost:2500,h:15,cu:'consumer',need:0,L:60,d:'An online store with a focused range of products, with paid ads driving traffic.',p:'Thin margins after ads, shipping, and returns, so price testing is essential.',src:'Vetted wholesalers or manufacturers; store on Shopify; ads on Meta or Google.',r:'High risk. Ad costs can exceed profit, and stock ties up cash. Start only with a tested product and money you can afford to lose.',k:['Pick one category and check search and ad demand','Shortlist 3 suppliers and order samples','Calculate landed cost including shipping and fees','Build a simple store with 5 to 10 products','Run a small ad test with a fixed daily budget','Scale only products that pay back their ad cost']},
+{id:'smm',n:'Social media management for local restaurants or gyms',m:'svc',c:'local',s:'sales',st:0,cost:200,h:10,cu:'business',need:0,L:21,d:'Plan, create, and schedule posts for local businesses on a monthly retainer.',p:'Retainers are usually priced by scope and hours, so quote based on the work you can deliver.',src:'Your laptop and free tools such as Canva and Meta Business Suite; clients from local outreach.',r:'Clients expect fast results and can leave quickly. Put scope, deliverables, and payment terms in writing.',k:['Pick one business type in a local area you can reach','List 15 businesses with weak or no social media','Build a sample week of posts for 2 of them','Send a short offer with a free trial post','Sign 1 client on a written 30-day agreement','Report results monthly with clear numbers']},
+{id:'webs',n:'Websites for local service businesses',m:'svc',c:'local',s:'tech',st:0,cost:100,h:10,cu:'business',need:0,L:21,d:'Simple, mobile-friendly sites for plumbers, salons, and similar local businesses.',p:'Usually a fixed project fee plus an optional monthly hosting and care plan.',src:'Website builders such as Squarespace, Wix, or WordPress; a domain registrar.',r:'Scope creep and unpaid revisions are common. Use a written scope and a deposit before work begins.',k:['Choose 2 trades you can understand quickly','Build 3 sample sites from templates for them','Write a one-page offer with price, timeline, and revisions','Pitch 20 businesses with a link to a sample','Sign your first client with a deposit','Deliver, collect a review, and ask for referrals']},
+{id:'tutor',n:'Online test prep for one exam',m:'svc',c:'online',s:'writing',st:0,cost:100,h:8,cu:'consumer',need:0,L:21,d:'One-on-one or small-group prep for a specific exam, such as the SAT, IELTS, or a coding interview.',p:'Rates vary widely by exam and track record. Raise prices once you can show results.',src:'Video calls and shared documents; referrals from students and schools.',r:'Your results and reputation are the product. Only teach exams you have mastered or scored well on.',k:['Pick one exam you scored well on or know deeply','Write a diagnostic test and a clear outcome promise','Offer 2 free sessions to students you know','Collect before and after scores with permission','Post results and ask for referrals','Raise your rate after 5 positive reviews']},
+{id:'course',n:'Paid course or community on one skill',m:'con',c:'online',s:'writing',st:0,cost:300,h:10,cu:'consumer',need:1,L:90,d:'A structured course or paid community teaching one practical skill to a specific group.',p:'Price depends on proof of results and audience size. Start with a smaller paid pilot.',src:'Course platforms such as Teachable or Thinkific, or your own site; an email list to reach buyers.',r:'Without an audience, launch sales stay near zero. Build a free audience first, then sell.',k:['Choose a skill and a specific beginner you can help','Publish 5 free posts or videos on the topic','Build a waitlist of at least 50 people','Run a paid pilot with 10 students','Collect feedback and results, then improve the course','Open paid enrollment with a deadline']},
+{id:'book',n:'Bookkeeping for freelancers and small shops',m:'svc',c:'both',s:'ops',st:0,cost:300,h:10,cu:'business',need:0,L:45,d:'Monthly bookkeeping, invoicing, and expense tracking for freelancers and small businesses.',p:'Monthly fees usually reflect transaction volume and the number of accounts you manage.',src:'Accounting software with free trials, such as QuickBooks, Xero, or Wave; referrals from local networks.',r:'Mistakes can cost clients money, and some places require professional credentials. Check licensing rules before you advertise.',k:['Learn one accounting software well','Confirm what you are allowed to offer where you live','Pick one client type, such as freelance designers','Write a service list with monthly pricing','Offer a free cleanup review to 5 prospects','Sign clients on a written engagement letter']},
+{id:'detail',n:'Mobile car detailing',m:'svc',c:'local',s:'hands',st:0,cost:1500,h:15,cu:'consumer',need:0,L:30,d:'Cleaning and polishing at the customer’s home or workplace.',p:'Priced by vehicle size and service level. Clear packages make quoting faster.',src:'Detailing chemicals and tools from specialist suppliers; bookings through social media and a Google Business Profile.',r:'Equipment and vehicle setup take cash up front. Insurance and a defined service area protect you from disputes.',k:['Learn the core process from a trained detailer or course','Buy a starter kit and test it on your own car','Set 3 packages with fixed prices and time estimates','Confirm insurance and local rules for mobile work','Offer a launch discount to 10 people you know','Ask every customer for a photo review']},
+{id:'candle',n:'Small-batch candles or soap',m:'phys',c:'both',s:'hands',st:1,cost:500,h:10,cu:'consumer',need:0,L:45,d:'Hand-poured candles or soap with a distinct scent and packaging.',p:'Materials are a large share of cost, so track cost per unit from the first batch.',src:'Wax, fragrance, and container suppliers; sales on Etsy or at local markets.',r:'Many places regulate labeling and safety for these products. Check the rules and consider product liability insurance.',k:['Research labeling and safety rules where you live','Make 10 test batches and track cost and quality','Design a simple brand and label','Get honest feedback from 15 people','Launch at one local market or online store','Reorder materials only after you track margin']},
+{id:'app',n:'Subscription app for one daily routine',m:'app',c:'online',s:'tech',st:0,cost:300,h:15,cu:'consumer',need:1,L:90,d:'A mobile or web app that solves one repeated problem for a specific group, such as habit tracking or meal planning.',p:'Usually a monthly subscription or a one-time fee. Test willingness to pay before you build the full app.',src:'No-code app builders or a simple web stack; app stores or your own website for distribution; a small user group for feedback.',r:'Most apps lose users quickly, and app store fees, review rules, and ongoing support take time. Test a clickable prototype with real users first.',k:['Pick one routine and interview 10 people who have it','Build a clickable prototype of one core feature','Test the prototype with 10 users and note where they drop off','Set a price and add a paywall or waitlist','Release a small beta to 50 users','Track weekly retention and fix the top reason people leave']},
+{id:'saas',n:'Small software tool for one business workflow',m:'app',c:'online',s:'tech',st:0,cost:500,h:20,cu:'business',need:0,L:90,d:'A simple web tool that automates one task for a small business, such as invoice reminders or appointment follow-ups.',p:'Usually a monthly subscription per account, priced against the time it saves the customer.',src:'No-code tools or a basic web stack; a payment processor; referrals from local business groups.',r:'Business buyers expect reliability and support, and maintenance takes ongoing time. Confirm that a real business will pay before you build beyond a prototype.',k:['Pick one workflow a small business repeats every week','Map the manual steps and the time each one takes','Run the process manually for 3 businesses first','Turn the repeated steps into a simple tool','Charge a pilot fee and track the time saved','Offer a monthly plan once 3 businesses keep paying']},
+{id:'ext',n:'Browser extension for one professional task',m:'app',c:'online',s:'tech',st:0,cost:100,h:10,cu:'consumer',need:0,L:45,d:'A small add-on that makes one repeated task faster for a specific group, such as a tool for recruiters or students.',p:'Often free with a paid upgrade, or a one-time fee. Paid tiers work best when the time saved is clear.',src:'Browser extension stores; a simple landing page for installs and reviews.',r:'Store review rules and privacy requirements apply, and reading data from websites can raise trust concerns. Ask only for the permissions you truly need.',k:['Choose one task a specific group repeats daily','Check whether a similar extension already exists','Build a minimal version that does one thing well','Write a clear privacy note and request only the permissions you need','Publish to the store and gather 20 user reviews','Add a paid tier only if users ask for more']}
+
+];
+const FU=[
+{k:'schedule',oth:1,after:'situation',when:a=>a.situation==='student',s:'About you',t:'When are you usually free to work on the business?',o:['Evenings and weekends','Weekends only','Flexible during breaks'],v:['eve','wkend','breaks']},
+{k:'prior',oth:1,after:'experience',when:a=>a.experience==='ran',s:'About you',t:'What did your last business sell?',o:['Physical products','Digital products','Apps or software','Services','Something else'],v:['phys','dig','app','svc','other']},
+{k:'repay',after:'funding',when:a=>a.funding==='loan',s:'Money',t:'Could you repay a loan from profit within the first year?',o:['Yes','Maybe','No'],v:['yes','maybe','no']},
+{k:'reach',oth:1,after:'channel',when:a=>!!a.channel&&a.channel!=='online',s:'Market',t:'How will you reach local customers?',o:['In person or door to door','Social media and local groups','Referrals and partnerships','Not sure yet'],v:['person','social','referral','unsure']},
+{k:'outreach',after:'customer',when:a=>a.customer==='business',s:'Market',t:'Do you already know business owners you could contact?',o:['Yes, several','A few','None yet'],v:['several','few','none']},
+{k:'build',oth:1,after:'audience',when:a=>a.audience==='none'&&(a.model==='con'||a.model==='dig'),s:'Market',t:'How will you build an audience in your first 90 days?',o:['Short posts or videos','Email list','Paid ads','Online communities'],v:['posts','email','ads','community']}
+];
+
+
+/* ---------- state ---------- */
+let sb=null,user=null,profile=null;
+let S={a:{},fin:{},plans:{}};
+let mode='boot',authTab='login',authSent=null,authNotice=null,authEmail='';
+let view='home',step=0,focusId=null,confirming=false,recoveryPending=false,entering=false,curUid=null,planBusy=false;
+const HASH=new URLSearchParams(location.hash.replace(/^#/,''));
+if(HASH.get('type')==='recovery'&&HASH.get('access_token'))recoveryPending=true;
+if(HASH.get('error_description')){authNotice={kind:'bad',text:HASH.get('error_description')};try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+
+/* ---------- assessment logic ---------- */
+const RAW=(m,k)=>S.a[k]==='other'?'Other: '+(S.a[k+'_text']||''):(m[S.a[k]]||'');
+const L2=(m,k)=>esc(RAW(m,k));
+function flow(){const out=[];Q.forEach(q=>{out.push(q);FU.filter(u=>u.after===q.k&&u.when(S.a)).forEach(u=>out.push(u))});return out}
+function optsOf(q){return q.alt&&q.alt.when(S.a)?q.alt:q}
+function prune(){const ids=new Set(flow().map(q=>q.k));Object.keys(S.a).forEach(k=>{if(!ids.has(k.replace(/_text$/,'')))delete S.a[k]})}
+const done=()=>flow().every(q=>S.a[q.k]!==undefined);
+const answered=()=>flow().filter(q=>S.a[q.k]!==undefined).length;
+const firstU=()=>{const i=flow().findIndex(q=>S.a[q.k]===undefined);return i<0?0:i};
+function sc(n){const a=S.a,w=[],g=[];let s=0;
+if(a.budget>=n.cost){s+=15;w.push('Your budget covers the typical start-up cost of '+f(n.cost))}
+else if(a.budget>=n.cost/2){s+=7;g.push('Budget is tight: plan for about '+f(n.cost)+' to start')}
+else g.push('Typical start-up cost is about '+f(n.cost)+', above your budget');
+if(a.hours>=n.h){s+=15;w.push('Fits your weekly time (about '+n.h+' hours needed)')}
+else if(a.hours>=n.h*.6){s+=8;g.push('Needs about '+n.h+' hours a week')}
+else g.push('Needs about '+n.h+' hours a week, more than you have');
+if(a.skill===n.s){s+=15;w.push('Uses your strongest skill')}
+if(a.model===n.m){s+=15;w.push('Matches your preferred model')}
+if(a.channel==='both'||n.c==='both'||a.channel===n.c)s+=10;else g.push('Built for '+CH[n.c].toLowerCase()+' sales, not '+(CH[a.channel]||'your channel').toLowerCase());
+if(a.stock==='yes'||!n.st)s+=10;else g.push('Requires paying for inventory up front');
+if(a.customer===n.cu){s+=10;w.push('Sells to '+CU[n.cu].toLowerCase())}else g.push('Mainly sells to '+CU[n.cu].toLowerCase());
+if(!n.need||a.audience!=='none')s+=5;else g.push('Needs an existing audience before launch');
+if(n.L<=a.timeline)s+=5;else g.push('Typically takes about '+n.L+' days to reach first sales');
+if(a.repay==='no')g.push('Repaying a loan from year-one profit may be hard');return{s,w,g}}
+const ranked=()=>N.map(n=>({n,...sc(n)})).sort((x,y)=>y.s-x.s);
+
+/* ---------- saving (every change goes to the database, protected by row-level security) ---------- */
+const FINCOL={price:'price',unit:'unit_cost',fixed:'fixed_costs',startup:'startup_cost',units:'units'};
+const FINMAX={price:1e6,unit:1e6,fixed:1e8,startup:1e8,units:1e7};
+let dirty={assess:false,fin:false,plans:new Set()},saveTimer=null,saveChain=Promise.resolve(),saveStatus='';
+function setStatus(t){if(t!==undefined)saveStatus=t;const el=$('#status');if(el)el.textContent=saveStatus}
+function mark(kind,id){if(!user)return;if(kind==='plans')dirty.plans.add(id);else dirty[kind]=true;setStatus('Saving…');clearTimeout(saveTimer);saveTimer=setTimeout(flush,600)}
+function flush(){clearTimeout(saveTimer);saveChain=saveChain.then(doFlush);return saveChain}
+function finVal(k){if(S.fin[k]!=null)return S.fin[k];const pk=activeNiche();
+ return {price:30,unit:10,fixed:0,units:20,startup:pk?pk.cost:(S.a.budget||0)}[k]}
+async function push(fn){try{const r=await fn();return !(r&&r.error)}catch(e){return false}}
+async function doFlush(){
+ if(!user||!sb)return;
+ const uid=user.id;let failed=false;
+ if(dirty.assess){dirty.assess=false;
+  const ok=await push(()=>sb.from('assessments').upsert({user_id:uid,answers:S.a,completed:done()},{onConflict:'user_id'}));
+  if(!ok){dirty.assess=true;failed=true}}
+ if(dirty.fin){dirty.fin=false;
+  const row={user_id:uid};Object.keys(FINCOL).forEach(k=>{row[FINCOL[k]]=finVal(k)});
+  const ok=await push(()=>sb.from('finances').upsert(row,{onConflict:'user_id'}));
+  if(!ok){dirty.fin=true;failed=true}}
+ for(const id of [...dirty.plans]){dirty.plans.delete(id);
+  const p=S.plans[id];if(!p)continue;
+  const ok=await push(()=>sb.from('plans').update({done_steps:p.done}).eq('user_id',uid).eq('niche_id',id));
+  if(!ok){dirty.plans.add(id);failed=true}}
+ if(failed){setStatus('Your latest change could not be saved. Retrying…');clearTimeout(saveTimer);saveTimer=setTimeout(flush,8000)}
+ else if(!dirty.assess&&!dirty.fin&&!dirty.plans.size)setStatus('All changes saved.');
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&user)flush()});
+window.addEventListener('pagehide',()=>{if(user)flush()});
+
+/* ---------- loading the signed-in user's data ---------- */
+async function loadAll(){
+ const uid=user.id;
+ const [p,a,pl,fi]=await withTimeout(Promise.all([
+  sb.from('profiles').select('display_name').eq('id',uid).maybeSingle(),
+  sb.from('assessments').select('answers,completed').eq('user_id',uid).maybeSingle(),
+  sb.from('plans').select('niche_id,is_active,done_steps').eq('user_id',uid),
+  sb.from('finances').select('price,unit_cost,fixed_costs,startup_cost,units').eq('user_id',uid).maybeSingle()
+ ]),12000);
+ for(const r of [p,a,pl,fi])if(r.error)throw r.error;
+ profile=p.data||{display_name:null};
+ S={a:(a.data&&a.data.answers)||{},fin:{},plans:{}};
+ (pl.data||[]).forEach(r=>{S.plans[r.niche_id]={active:!!r.is_active,done:Array.isArray(r.done_steps)?r.done_steps:[]}});
+ if(fi.data)Object.keys(FINCOL).forEach(k=>{const v=fi.data[FINCOL[k]];if(v!=null)S.fin[k]=Number(v)});
+ prune();
+}
+function resetState(){user=null;profile=null;S={a:{},fin:{},plans:{}};view='home';step=0;confirming=false;curUid=null;entering=false;
+ clearTimeout(saveTimer);dirty={assess:false,fin:false,plans:new Set()};saveStatus=''}
+async function enterApp(u){
+ if(entering)return;
+ entering=true;user=u;curUid=u.id;mode='boot';render();
+ try{await loadAll();mode='app';view='home';step=0}catch(e){mode='loaderror'}
+ entering=false;render();
+}
+async function onAuth(event,session){
+ if(event==='SIGNED_OUT'){const was=mode;resetState();recoveryPending=false;if(was==='auth')return;authTab='login';mode='auth';render();return}
+ if(event==='PASSWORD_RECOVERY'||(recoveryPending&&session&&session.user)){
+  if(session&&session.user){user=session.user;mode='recovery';render()}return}
+ if(session&&session.user){
+  if(mode==='recovery')return;
+  if(curUid===session.user.id&&(mode==='app'||entering))return;
+  await enterApp(session.user);return}
+ if(event==='INITIAL_SESSION'&&mode==='boot'){mode='auth';render()}
+}
+async function retryLoad(){if(!user)return;entering=false;await enterApp(user)}
+async function logout(){
+ try{await withTimeout(sb.auth.signOut({scope:'local'}),8000)}catch(e){}
+ resetState();recoveryPending=false;mode='auth';authTab='login';authSent=null;authNotice={kind:'ok',text:'You have been logged out.'};render();
+}
+
+/* ---------- auth screens ---------- */
+const NETMSG='Could not reach the Startly server. If you opened this file in a preview window, upload it to a website host and open it in a normal browser tab: previews block connections. Otherwise, check your internet connection.';
+window.addEventListener('unhandledrejection',e=>{if(/fetch|network|load failed/i.test(String(e.reason&&(e.reason.message||e.reason)))){e.preventDefault();if(mode==='auth'||mode==='recovery')showMsg('bad',NETMSG);else setStatus(NETMSG)}});
+function errText(e){
+ const m=String((e&&e.message)||e||''),st=e&&e.status;
+ if(/invalid login credentials/i.test(m))return 'Email or password is incorrect.';
+ if(/email not confirmed/i.test(m))return 'Please confirm your email first. Check your inbox for the confirmation link.';
+ if(/already registered|already been registered/i.test(m))return 'An account with this email already exists. Try logging in instead.';
+ if(st===429||/rate limit|too many/i.test(m))return 'Too many attempts. Wait a minute, then try again.';
+ if(/failed to fetch|networkerror|load failed|timeout/i.test(m)||(e&&e.name==='AuthRetryableFetchError'))return NETMSG;
+ if(/database error saving new user/i.test(m))return 'We could not create your account. Check your details and try again.';
+ if(/same password|different from the old/i.test(m))return 'Choose a password you have not used before.';
+ if(/password/i.test(m)&&/(short|least|weak|characters)/i.test(m))return 'Choose a longer, stronger password (at least 8 characters).';
+ return 'Something went wrong. Please try again.';
+}
+function showMsg(kind,text){const el=$('#msg');if(el){el.className='msg '+kind;el.textContent=text}const x=$('#extra');if(x)x.innerHTML=''}
+function setBusy(form,on,label){const b=form&&form.querySelector('button[data-act=submit]');if(!b)return;if(on){b.dataset.t=b.textContent;b.textContent=label||'Please wait…';b.disabled=true}else{b.textContent=b.dataset.t||b.textContent;b.disabled=false}}
+const pwField=(name,auto,label,extra)=>`<label class="f"><span>${label}</span><span class="pw"><input name="${name}" type="password" autocomplete="${auto}" required ${extra||''}><button type="button" class="link" data-act="showpw" aria-pressed="false">Show</button></span></label>`;
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function dobField(){const o=(v,t)=>`<option value="${v}">${t}</option>`;let d='',m='',y='';
+ for(let i=1;i<=31;i++)d+=o(i,i);MONTHS.forEach((n,i)=>{m+=o(i+1,n)});for(let i=2008;i>=1950;i--)y+=o(i,i);
+ return `<fieldset class="dob"><legend>Date of birth</legend><div class="dob3"><select name="dob_d" aria-label="Day of birth"><option value="">Day</option>${d}</select><select name="dob_m" aria-label="Month of birth"><option value="">Month</option>${m}</select><select name="dob_y" aria-label="Year of birth"><option value="">Year</option>${y}</select></div></fieldset>`}
+function bootView(){return '<section class="card"><p class="muted">Loading your account…</p></section>'}
+function pitch(){return `<section class="pitch"><p class="tag">Built for first-time founders aged 18 and older</p><h1>Start a real business, one decision at a time.</h1><p class="sub">Answer questions about your money, time, skills, and market. Startly ranks the business models that fit you, then gives you a launch plan and break-even numbers.</p><ul class="pts"><li>Ranked by how well each model fits your budget, time, and skills</li><li>A week-by-week launch plan you can tick off</li><li>A finance model with your own numbers</li></ul></section>`}
+function authView(){
+ const n=authNotice?`<p id="msg" class="msg ${authNotice.kind}" role="alert">${esc(authNotice.text)}</p>`:'<p id="msg" class="msg" role="alert"></p>';
+ let body='';
+ if(authTab==='sent'&&authSent){
+  const c=authSent.kind==='confirm';
+  body=`<h2 style="font-size:24px">Check your email</h2><p class="muted">${c?'We sent a confirmation link to':'If an account exists for'} <strong>${esc(authSent.email)}</strong>${c?'. Open it to activate your account, then log in.':', we sent a link to reset your password.'}</p><p class="hint">It can take a few minutes. Check your spam folder too.</p><div id="extra">${c?'<button type="button" class="link" data-act="resend">Resend the email</button>':''}</div>${n}<button type="button" class="btn wide" data-act="tab" data-v="login">Back to log in</button>`;
+ }else if(authTab==='forgot'){
+  body=`<h2 style="font-size:24px">Reset your password</h2><p class="muted">Enter your email and we will send you a reset link.</p><form id="f-forgot" novalidate><label class="f"><span>Email</span><input name="email" type="email" autocomplete="email" required value="${esc(authEmail)}"></label>${n}<button class="btn wide" type="button" data-act="submit">Send reset link</button><p class="alt"><button type="button" class="link" data-act="tab" data-v="login">Back to log in</button></p></form>`;
+ }else{
+  const su=authTab==='signup';
+  body=`<div class="seg" role="group" aria-label="Log in or create an account"><button type="button" data-act="tab" data-v="login" aria-pressed="${!su}">Log in</button><button type="button" data-act="tab" data-v="signup" aria-pressed="${su}">Create account</button></div>`+
+  (su?`<form id="f-signup" novalidate><label class="f"><span>First name (optional)</span><input name="first_name" type="text" maxlength="60" autocomplete="given-name"></label><label class="f"><span>Email</span><input name="email" type="email" autocomplete="email" required value="${esc(authEmail)}"></label>${pwField('password','new-password','Password','minlength="8"')}<p class="hint">At least 8 characters.</p>${dobField()}<p class="hint">You must be 18 or older to use Startly.</p>${n}<div id="extra"></div><button class="btn wide" type="button" data-act="submit">Create account</button></form>`
+  :`<form id="f-login" novalidate><label class="f"><span>Email</span><input name="email" type="email" autocomplete="email" required value="${esc(authEmail)}"></label>${pwField('password','current-password','Password')}${n}<div id="extra"></div><button class="btn wide" type="button" data-act="submit">Log in</button><p class="alt"><button type="button" class="link" data-act="tab" data-v="forgot">Forgot password?</button></p></form>`);
+ }
+ return `<div class="auth">${pitch()}<section class="card" style="margin:0">${body}</section></div>`;
+}
+function recoveryView(){return `<div class="auth"><section class="pitch"><h1>Choose a new password.</h1><p class="sub">Pick a password you have not used for Startly before.</p></section><section class="card" style="margin:0"><form id="f-recover" novalidate>${pwField('password','new-password','New password','minlength="8"')}<label class="f"><span>Confirm new password</span><input name="confirm" type="password" autocomplete="new-password" required></label><p class="hint">At least 8 characters.</p><p id="msg" class="msg" role="alert"></p><button class="btn wide" type="button" data-act="submit">Update password</button><p class="alt"><button type="button" class="link" data-act="cancelrecover">Cancel</button></p></form></section></div>`}
+function loadErrView(){return `<section class="card"><h2>We could not load your saved progress</h2><p class="muted">This is usually a connection problem. Nothing has been changed or lost.</p><div class="row"><button class="btn" data-act="retryload">Try again</button><button class="btn ghost" data-act="logout">Log out</button></div></section>`}
+
+async function doLogin(form){
+ const el=form.elements,email=el.email.value.trim(),password=el.password.value;authEmail=email;
+ if(!EMAIL_RE.test(email))return showMsg('bad','Enter a valid email address.');
+ if(!password)return showMsg('bad','Enter your password.');
+ setBusy(form,true,'Logging in…');
+ try{
+  const {data,error}=await withTimeout(sb.auth.signInWithPassword({email,password}),15000);
+  if(error){showMsg('bad',errText(error));if(/email not confirmed/i.test(error.message||'')){const x=$('#extra');if(x)x.innerHTML='<button type="button" class="link" data-act="resend">Resend the confirmation email</button>'}return}
+  if(data&&data.session)await onAuth('SIGNED_IN',data.session);
+ }catch(err){showMsg('bad',errText(err))}
+ finally{setBusy(form,false)}
+}
+async function doSignup(form){
+ const el=form.elements,name=el.first_name.value.trim().slice(0,60),email=el.email.value.trim(),password=el.password.value,dd=+el.dob_d.value,mm=+el.dob_m.value,yy=+el.dob_y.value;authEmail=email;
+ if(!EMAIL_RE.test(email))return showMsg('bad','Enter a valid email address.');
+ if(password.length<8)return showMsg('bad','Your password needs at least 8 characters.');
+ if(!dd||!mm||!yy)return showMsg('bad','Pick your full date of birth: day, month, and year.');
+ const born=new Date(yy,mm-1,dd);if(born.getDate()!==dd||born.getMonth()!==mm-1)return showMsg('bad','That date does not exist. Check the day and month.');
+ if(new Date(yy+18,mm-1,dd)>new Date())return showMsg('bad','You must be 18 or older to create an account.');
+ const birth=yy+'-'+String(mm).padStart(2,'0')+'-'+String(dd).padStart(2,'0');
+ setBusy(form,true,'Creating account…');
+ try{
+  const meta={birth_date:birth};if(name)meta.display_name=name;
+  const {data,error}=await withTimeout(sb.auth.signUp({email,password,options:{data:meta,emailRedirectTo:REDIR}}),15000);
+  if(error){showMsg('bad',errText(error));return}
+  if(data&&data.session){await onAuth('SIGNED_IN',data.session);return}
+  if(data&&data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){showMsg('bad','An account with this email may already exist. Try logging in, or reset your password.');return}
+  authSent={kind:'confirm',email};authTab='sent';authNotice=null;render();
+ }catch(err){showMsg('bad',errText(err))}
+ finally{setBusy(form,false)}
+}
+async function doForgot(form){
+ const email=form.elements.email.value.trim();authEmail=email;
+ if(!EMAIL_RE.test(email))return showMsg('bad','Enter a valid email address.');
+ setBusy(form,true,'Sending…');
+ try{
+  const {error}=await withTimeout(sb.auth.resetPasswordForEmail(email,{redirectTo:REDIR}),15000);
+  if(error&&(error.status===429||/rate limit|too many|failed to fetch/i.test(error.message||''))){showMsg('bad',errText(error));return}
+  authSent={kind:'reset',email};authTab='sent';authNotice=null;render();
+ }catch(err){showMsg('bad',errText(err))}
+ finally{setBusy(form,false)}
+}
+async function doRecover(form){
+ const el=form.elements,p1=el.password.value,p2=el.confirm.value;
+ if(p1.length<8)return showMsg('bad','Your password needs at least 8 characters.');
+ if(p1!==p2)return showMsg('bad','The two passwords do not match.');
+ setBusy(form,true,'Updating…');
+ try{
+  const {data,error}=await withTimeout(sb.auth.updateUser({password:p1}),15000);
+  if(error){showMsg('bad',errText(error));return}
+  recoveryPending=false;authNotice=null;entering=false;
+  await enterApp((data&&data.user)||user);
+ }catch(err){showMsg('bad',errText(err))}
+ finally{setBusy(form,false)}
+}
+async function resend(){
+ if(!authEmail||!EMAIL_RE.test(authEmail))return showMsg('bad','Enter your email above first.');
+ try{const {error}=await withTimeout(sb.auth.resend({type:'signup',email:authEmail,options:{emailRedirectTo:REDIR}}),15000);
+  if(error)return showMsg('bad',errText(error));
+  showMsg('ok','We sent the email again. It can take a few minutes.');
+ }catch(err){showMsg('bad',errText(err))}
+}
+
+/* ---------- app screens ---------- */
+const activeId=()=>Object.keys(S.plans).find(id=>S.plans[id].active)||null;
+const activeNiche=()=>{const id=activeId();return id?N.find(n=>n.id===id)||null:null};
+const stepsDone=id=>(S.plans[id]?S.plans[id].done:[]).length;
+const confirmBar=()=>confirming?`<section class="card warn" role="group" aria-label="Confirm retake"><p style="margin:0"><strong>Clear all your answers and start over?</strong> Your launch plans and finances are kept.</p><div class="row" style="margin-top:12px"><button class="btn" data-act="retake-yes">Yes, start over</button><button class="btn ghost" data-act="retake-no">Keep my answers</button></div></section>`:'';
+function header(){
+ const brand=`<div class="brand">${LOGO}Startly</div>`;
+ if(mode!=='app'||!user)return brand;
+ const cur=view==='detail'?'results':view;
+ const tabs=[['home','Dashboard'],['assess','Assessment'],['results','Opportunities'],['plan','Launch plan'],['fin','Finances']];
+ const nm=(profile&&profile.display_name)||user.email||'';
+ return brand+`<nav aria-label="Main">${tabs.map(([v,l])=>`<button type="button" data-go="${v}" aria-current="${cur===v?'page':'false'}">${l}</button>`).join('')}</nav><div class="acct"><span class="who" title="${esc(user.email||'')}">${esc(nm)}</span><button type="button" class="btn ghost sm" data-act="logout">Log out</button></div>`;
+}
+function home(){
+ const d=done(),n=answered(),total=flow().length,act=activeNiche(),first=profile&&profile.display_name,back=n>0||Object.keys(S.plans).length>0||Object.keys(S.fin).length>0,nx=!d?1:(!act?2:3),B=i=>i===nx?'btn':'btn ghost';
+ return confirmBar()+`<section class="hero"><p class="tag">Built for first-time founders aged 18 and older</p><h1>${first?(back?'Welcome back, ':'Welcome, ')+esc(first)+'.':(back?'Welcome back.':'Welcome to Startly.')}</h1><p class="sub">Four steps from a rough idea to a plan you can act on. Your progress is saved to your account.</p></section><section class="grid steps">
+<article class="card"><p class="muted">Step 1</p><h3>Assessment</h3><p class="muted">${d?'Complete. You can review or change your answers.':n?n+' of '+total+' questions answered.':'Questions about your money, time, skills, and market. The follow-up questions adapt to your answers.'}</p><div class="row"><button class="${B(1)}" data-go="assess">${d?'Review answers':n?'Continue assessment':'Start assessment'}</button>${n?'<button class="btn ghost" data-act="retake">Retake</button>':''}</div></article>
+<article class="card"><p class="muted">Step 2</p><h3>Opportunities</h3><p class="muted">${d?'Your top five business models, ranked by fit.':'Unlocks when you finish the assessment.'}</p><div class="row"><button class="${B(2)}" data-go="${d?'results':'assess'}">${d?'View opportunities':'Go to assessment'}</button></div></article>
+<article class="card"><p class="muted">Step 3</p><h3>Launch plan</h3><p class="muted">${act?esc(act.n)+': '+stepsDone(act.id)+' of '+act.k.length+' steps done.':'Pick an opportunity to get a week-by-week plan.'}</p><div class="row"><button class="${B(3)}" data-go="${act?'plan':(d?'results':'assess')}">${act?'Open plan':(d?'Choose an opportunity':'Go to assessment')}</button></div></article>
+<article class="card"><p class="muted">Step 4</p><h3>Finances</h3><p class="muted">Model start-up cost, profit per sale, and break-even with your own numbers.</p><div class="row"><button class="btn ghost" data-go="fin">Open finances</button></div></article></section>`}
+function OTH(q){const cur=S.a[q.k];return `<div class="oth"><input id="oth" type="text" maxlength="80" aria-label="Type your own answer" placeholder="Not listed? Type your own answer" value="${esc(cur==='other'?(S.a[q.k+'_text']||''):'')}"><button class="btn ghost" data-act="other">Use my answer</button></div>`}
+function assess(){const F=flow();if(step>=F.length)step=F.length-1;const q=F[step],O=optsOf(q),cur=S.a[q.k],last=step===F.length-1;
+return confirmBar()+`<section class="card"><p class="muted">${q.s} · Question ${step+1} of ${F.length}</p><div class="bar"><span style="width:${(step+1)/F.length*100}%"></span></div><h2 style="font-size:22px">${q.t}</h2><div class="opts">${O.o.map((o,j)=>`<button class="opt" aria-pressed="${cur===O.v[j]}" data-act="pick" data-v="${j}">${o}</button>`).join('')}</div>${q.oth?OTH(q):''}<div class="row">${step?'<button class="btn ghost" data-act="back">Back</button>':''}${cur!==undefined?`<button class="btn" data-act="next">${last?'See opportunities':'Next'}</button>`:''}</div></section>`}
+function summary(top){
+ const n=top.n,why=top.w.slice(0,2).join('. ');
+ return `<section class="card"><h3>Your summary</h3><p class="muted">Built from your answers and your top match. It is a planning aid, not advice.</p><p class="gap"><strong>Best fit:</strong> ${n.n}, with a fit score of ${top.s}/100.${why?' '+esc(why)+'.':''}</p><p class="gap"><strong>Main risk:</strong> ${n.r}</p><p class="gap" style="margin-bottom:4px"><strong>This week:</strong></p><ol style="color:var(--mut);margin:0;padding-left:20px">${n.k.slice(0,3).map(t=>`<li>${t}</li>`).join('')}</ol></section>`}
+function results(){if(!done())return confirmBar()+`<section class="card"><h2>Finish the assessment first</h2><p class="muted">Your ranking depends on your answers. ${answered()} of ${flow().length} answered so far.</p><div class="row"><button class="btn" data-go="assess">${answered()?'Continue assessment':'Start assessment'}</button></div></section>`;
+const a=S.a,R=ranked().slice(0,5);
+return confirmBar()+`<h2>Your top opportunities</h2><p class="muted">Ranked against your answers. Scores are planning estimates.</p><section class="card kv"><b>Budget</b><span>${f(a.budget)}</span><b>Weekly hours</b><span>${esc(a.hours)}</span><b>Income goal</b><span>${f(a.income)} per month</span><b>Preferred model</b><span>${L2(MD,'model')}</span><b>Sales channel</b><span>${L2(CH,'channel')}</span><b>Customers</b><span>${L2(CU,'customer')}</span><b>Strongest skill</b><span>${L2(SK,'skill')}</span></section>${summary(R[0])}${R.map((x,i)=>`<article class="card"><p class="muted">#${i+1} · ${MD[x.n.m]} · ${CH[x.n.c]}</p><h3>${x.n.n}</h3><div class="bar"><span style="width:${x.s}%"></span></div><p><strong>${x.s}/100</strong> fit score</p>${x.w.length?`<h3 style="font-size:15px">Why it fits</h3><ul>${x.w.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}${x.g.length?`<h3 style="font-size:15px">Watch out for</h3><ul>${x.g.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}<div class="row"><button class="btn ghost" data-act="open" data-v="${x.n.id}">View details</button><button class="btn" data-act="choose" data-v="${x.n.id}">${activeId()===x.n.id?'Open launch plan':'Build launch plan'}</button></div></article>`).join('')}<div class="row"><button class="btn ghost" data-act="retake">Retake assessment</button></div>`}
+function detail(){const n=N.find(x=>x.id===focusId);if(!n)return `<section class="card"><p class="muted">Select an opportunity from your results first.</p><div class="row"><button class="btn" data-go="results">View opportunities</button></div></section>`;
+const r=done()?sc(n):null;
+return `<h2>${n.n}</h2><p class="muted">${n.d}${r?' Fit score: '+r.s+'/100.':''}</p><section class="card kv"><b>Model</b><span>${MD[n.m]}</span><b>Sells</b><span>${CH[n.c]}</span><b>Customers</b><span>${CU[n.cu]}</span><b>Start-up estimate</b><span>${f(n.cost)}</span><b>Weekly time</b><span>About ${n.h} hours</span><b>Time to first sales</b><span>About ${n.L} days</span><b>Inventory</b><span>${n.st?'Yes, paid up front':'None required'}</span></section><section class="card"><h3>Pricing guidance</h3><p>${n.p}</p></section><section class="card"><h3>Sourcing options</h3><p>${n.src}</p></section><section class="card"><h3>Main risk</h3><p>${n.r}</p></section><div class="row"><button class="btn" data-act="choose" data-v="${n.id}">${activeId()===n.id?'Open launch plan':'Build launch plan'}</button><button class="btn ghost" data-go="results">Back to opportunities</button></div>`}
+function plan(){const n=activeNiche();
+ if(!n)return `<section class="card"><h2>No launch plan yet</h2><p class="muted">Choose one of your top opportunities to build its plan.</p><div class="row"><button class="btn" data-go="${done()?'results':'assess'}">${done()?'View opportunities':'Go to assessment'}</button></div></section>`;
+ const W=[[0,1],[2,3],[4],[5]],P=S.plans[n.id],dn=P.done.length,others=Object.keys(S.plans).filter(id=>!S.plans[id].active&&N.find(x=>x.id===id));
+ return `<h2>${n.n}</h2><p class="muted">${dn} of ${n.k.length} steps complete · target first sales within ${n.L} days</p><div class="bar"><span style="width:${dn/n.k.length*100}%"></span></div><section class="card"><h3>Before you spend money</h3><p class="muted">Finish the first two steps and speak with at least 10 people who would buy this. If most say no, change the niche before you invest.</p></section>${W.map((ix,w)=>`<section class="card"><h3>Week ${w+1}</h3>${ix.map(i=>`<label class="step"><input type="checkbox" data-act="chk" data-v="${i}" ${P.done.includes(i)?'checked':''}><span>${n.k[i]}</span></label>`).join('')}</section>`).join('')}<div class="row"><button class="btn ghost" data-go="fin">Model the numbers</button><button class="btn ghost" data-act="open" data-v="${n.id}">View details</button><button class="btn ghost" data-go="${done()?'results':'assess'}">Choose a different opportunity</button></div>${others.length?`<section class="card" style="margin-top:24px"><h3>Your other plans</h3><p class="muted">Your progress on these is kept.</p>${others.map(id=>{const o=N.find(x=>x.id===id);return `<div class="step" style="cursor:default;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>${o.n} <span class="muted">(${stepsDone(id)} of ${o.k.length} done)</span></span><button class="btn ghost sm" data-act="choose" data-v="${id}">Switch to this plan</button></div>`}).join('')}</section>`:''}`}
+function fin(){const I=(k,l)=>`<label class="f"><span>${l}</span><input type="number" min="0" max="${FINMAX[k]}" step="any" inputmode="decimal" data-fin="${k}" value="${finVal(k)}"></label>`;
+ return `<h2>Finances</h2><p class="muted">Replace the sample values with your own numbers. Amounts are in USD.</p><section class="card"><div class="grid">${I('price','Price per sale')}${I('unit','Cost per sale (materials, delivery, fees)')}${I('fixed','Fixed costs per month (software, insurance, ads)')}${I('startup','Start-up cost (one time)')}${I('units','Sales you expect per month')}</div><div class="row"><button class="btn ghost" data-act="finreset">Reset to suggested values</button></div></section><section class="card" id="out"></section><p class="note">Based only on the inputs above. Taxes, loan interest, and seasonal swings are not included.</p>`}
+function calc(){const o=$('#out');if(!o)return;const price=finVal('price'),unit=finVal('unit'),fixed=finVal('fixed'),units=finVal('units'),startup=finVal('startup'),inc=S.a.income||0,ppu=price-unit;
+ if(ppu<=0){o.innerHTML='<p class="gap" style="margin:0">Each sale currently loses money. Raise the price or lower unit costs before you spend on marketing.</p>';return}
+ const be=Math.ceil(fixed/ppu),tg=Math.ceil((fixed+inc)/ppu),pm=units*ppu-fixed,pay=pm>0?Math.ceil(startup/pm):null;
+ o.innerHTML=`<div class="kv"><b>Profit per sale</b><span>${f(ppu)}</span><b>Sales per month to break even</b><span>${be}</span>${inc?`<b>Sales per month for your income goal (${f(inc)})</b><span>${tg}</span>`:''}<b>Monthly profit at ${units} sales</b><span>${f(pm)}</span><b>Months to recover start-up cost</b><span>${pay===null?'Not at this volume':pay+' months'}</span></div>${S.a.funding==='loan'?'<p class="muted" style="margin:16px 0 0">You plan to use a loan. Include interest and repayments in your fixed costs.</p>':''}`}
+
+/* ---------- render ---------- */
+function appView(){return ({home,assess,results,detail,plan,fin}[view]||home)()}
+function render(keep){
+ if(mode==='app'&&!user)mode='auth';
+ const ae=document.activeElement,fk=keep&&ae&&ae.dataset&&ae.dataset.act?ae.dataset.act+'|'+(ae.dataset.v||''):null;
+ $('#hdr').innerHTML=header();
+ const V={boot:bootView,auth:authView,recovery:recoveryView,loaderror:loadErrView,app:appView}[mode]||bootView;
+ $('#app').innerHTML=V();
+ setStatus();
+ if(mode==='app'&&view==='fin')calc();
+ if(!keep){window.scrollTo(0,0);try{$('#app').focus({preventScroll:true})}catch(e){}}
+ else if(fk){const el=[...document.querySelectorAll('[data-act]')].find(x=>x.dataset.act+'|'+(x.dataset.v||'')===fk);if(el)try{el.focus({preventScroll:true})}catch(e){}}
+}
+
+/* ---------- actions ---------- */
+function go(v){view=v;confirming=false;if(v==='assess')step=firstU();render()}
+async function choosePlan(id){
+ if(planBusy||!N.find(n=>n.id===id))return;
+ if(activeId()===id){view='plan';render();return}
+ planBusy=true;
+ try{
+  const {error}=await sb.rpc('choose_plan',{p_niche:id});
+  if(error)throw error;
+  Object.keys(S.plans).forEach(k=>{S.plans[k].active=false});
+  S.plans[id]=S.plans[id]||{active:true,done:[]};S.plans[id].active=true;
+  view='plan';render();
+ }catch(e){setStatus('We could not save your plan choice. Check your connection and try again.')}
+ finally{planBusy=false}
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-go],[data-act]');if(!b)return;
+ const act=b.dataset.act,v=b.dataset.v;
+ if(act==='showpw'){const i=b.parentElement.querySelector('input');if(i){const on=i.type==='password';i.type=on?'text':'password';b.textContent=on?'Hide':'Show';b.setAttribute('aria-pressed',String(on))}return}
+ if(act==='submit'){submitForm(b.closest('form'));return}
+ if(act==='tab'){authTab=v;authSent=null;authNotice=null;render();return}
+ if(act==='resend'){resend();return}
+ if(act==='logout'||act==='cancelrecover'){logout();return}
+ if(act==='retryload'){retryLoad();return}
+ if(act==='reload'){location.reload();return}
+ if(mode!=='app'||!user)return;
+ if(b.dataset.go){go(b.dataset.go);return}
+ if(act==='retake'){confirming=true;render(true);return}
+ if(act==='retake-no'){confirming=false;render(true);return}
+ if(act==='retake-yes'){S.a={};step=0;confirming=false;view='assess';mark('assess');render();return}
+ if(act==='pick'){const q=flow()[step];S.a[q.k]=optsOf(q).v[+v];delete S.a[q.k+'_text'];prune();mark('assess');if(step<flow().length-1)step++;else view='results';render();return}
+ if(act==='other'){const tt=((document.getElementById('oth')||{}).value||'').trim().slice(0,80);if(!tt)return;const q=flow()[step];S.a[q.k]='other';S.a[q.k+'_text']=tt;prune();mark('assess');if(step<flow().length-1)step++;else view='results';render();return}
+ if(act==='back'){step=Math.max(0,step-1);render();return}
+ if(act==='next'){if(step<flow().length-1)step++;else view='results';render();return}
+ if(act==='open'){focusId=v;view='detail';render();return}
+ if(act==='choose'){choosePlan(v);return}
+ if(act==='chk'){const id=activeId(),i=+v;if(!id)return;const d=S.plans[id].done,k=d.indexOf(i);if(k>=0)d.splice(k,1);else{d.push(i);d.sort((x,y)=>x-y)}mark('plans',id);render(true);return}
+ if(act==='finreset'){S.fin={};mark('fin');render(true);return}
+});
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.matches&&t.matches('#f-login input[name=email],#f-signup input[name=email],#f-forgot input[name=email]')){authEmail=t.value.trim();return}
+ const k=t.dataset&&t.dataset.fin;if(!k||mode!=='app'||!user)return;
+ let n=parseFloat(t.value);if(!isFinite(n)||n<0)n=0;if(n>FINMAX[k])n=FINMAX[k];
+ S.fin[k]=n;mark('fin');calc();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='oth'){e.preventDefault();const b=document.querySelector('[data-act="other"]');if(b)b.click()}});
+function submitForm(form){
+ if(!form)return;const b=form.querySelector('button[data-act=submit]');if(b&&b.disabled)return;
+ if(!sb)return showMsg('bad','Still connecting to the server. Try again in a moment.');
+ if(form.id==='f-login')doLogin(form);
+ else if(form.id==='f-signup')doSignup(form);
+ else if(form.id==='f-forgot')doForgot(form);
+ else if(form.id==='f-recover')doRecover(form);
+}
+document.addEventListener('submit',e=>{e.preventDefault();submitForm(e.target)});
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&t.tagName==='INPUT'&&t.form&&/^f-/.test(t.form.id)){e.preventDefault();submitForm(t.form)}});
+
+/* ---------- start ---------- */
+function startAuth(){
+ sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ sb.auth.onAuthStateChange((event,session)=>{setTimeout(()=>{onAuth(event,session)},0)});
+ sb.auth.getSession().then(({data})=>{
+  if(mode!=='boot'||entering)return;
+  if(data&&data.session)onAuth('INITIAL_SESSION',data.session);else{mode='auth';render()}
+ }).catch(()=>{if(mode==='boot'){mode='auth';render()}});
+}
+function startFatal(){mode='auth';render();$('#app').innerHTML='<section class="card"><h2>Startly could not start</h2><p class="muted">The sign-in component did not load. Check your connection and reload the page.</p><div class="row"><button class="btn" data-act="reload">Reload</button></div></section>'}
+render();
+if(window.supabase)startAuth();
+else{const s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';s.onload=()=>window.supabase?startAuth():startFatal();s.onerror=startFatal;document.head.appendChild(s)}
+</script>
+</body>
+</html>
