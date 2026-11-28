@@ -145,7 +145,7 @@ const FU=[
 
 /* ---------- state ---------- */
 let sb=null,user=null,profile=null;
-let S={a:{},fin:{},plans:{}};
+let S={a:{},tools:{},plans:{}};
 let mode='boot',authTab='login',authSent=null,authNotice=null,authEmail='';
 let view='home',step=0,focusId=null,confirming=false,recoveryPending=false,entering=false,curUid=null,planBusy=false;
 const HASH=new URLSearchParams(location.hash.replace(/^#/,''));
@@ -179,14 +179,43 @@ if(a.repay==='no')g.push('Repaying a loan from year-one profit may be hard');ret
 const ranked=()=>N.map(n=>({n,...sc(n)})).sort((x,y)=>y.s-x.s);
 
 /* ---------- saving (every change goes to the database, protected by row-level security) ---------- */
-const FINCOL={price:'price',unit:'unit_cost',fixed:'fixed_costs',startup:'startup_cost',units:'units'};
-const FINMAX={price:1e6,unit:1e6,fixed:1e8,startup:1e8,units:1e7};
-let dirty={assess:false,fin:false,plans:new Set()},saveTimer=null,saveChain=Promise.resolve(),saveStatus='';
+/* Business-specific tools. Which ones appear depends on the business model and sales channel of your plan. */
+const CALC={
+ phys:{title:'Product numbers',intro:'What you keep from each sale after making, shipping, and fees, and how much cash your stock ties up.',
+  fields:[['price','Price per sale ($)',30],['unit','Cost to make or buy one item ($)',10],['ship','Shipping and packaging per order ($)',5],['fee','Platform and payment fees (%)',8,1],['fixed','Monthly costs: store, tools, ads ($)',50],['units','Sales you expect per month',30],['startup','Start-up cost: samples and first stock ($)',null]],
+  run:v=>{const pps=v.price-v.unit-v.ship-v.price*v.fee/100;if(pps<=0)return{bad:'Each sale loses money after costs and fees. Raise the price or cut costs before you spend on marketing.'};
+   const inc=S.a.income||0,pm=v.units*pps-v.fixed;
+   return{rows:[['Profit per sale',f(pps)],['Sales per month to break even',Math.ceil(v.fixed/pps)],inc?['Sales per month for your income goal ('+f(inc)+')',Math.ceil((v.fixed+inc)/pps)]:null,['Monthly profit at '+v.units+' sales',f(pm)],['Cash tied up in one month of stock',f(v.unit*v.units)],['Months to recover start-up cost',pm>0?Math.ceil(v.startup/pm)+' months':'Not at this volume']]}}},
+ dig:{title:'Sales funnel',intro:'Digital products have almost no cost per sale. What matters is how many people see your page and how many of them buy.',
+  fields:[['price','Price per sale ($)',15],['fee','Marketplace and payment fees (%)',10,1],['visitors','Visitors to your product page per month',1000],['conv','Visitors who buy (%)',2,1],['fixed','Monthly costs: tools, ads ($)',20],['startup','Start-up cost ($)',null]],
+  run:v=>{const net=v.price*(1-v.fee/100);if(net<=0)return{bad:'Fees take the whole price. Raise the price or choose a cheaper platform.'};
+   const c=v.conv/100,sales=Math.floor(v.visitors*c),pm=sales*net-v.fixed,inc=S.a.income||0,n=x=>c>0?Math.ceil(x/net/c).toLocaleString('en-US'):'Set a buy rate above 0';
+   return{rows:[['You keep per sale',f(net)],['Sales per month',sales],['Monthly profit',f(pm)],['Visitors per month to break even',n(v.fixed)],inc?['Visitors per month for your income goal ('+f(inc)+')',n(v.fixed+inc)]:null,['Months to recover start-up cost',pm>0?Math.ceil(v.startup/pm)+' months':'Not at this traffic']],notes:['Most new product pages turn 1 to 3 percent of visitors into buyers. Measure yours before you rely on it.']}}},
+ app:{title:'Subscription numbers',intro:'Apps grow by adding subscribers faster than they cancel. Model a year of growth.',
+  fields:[['price','Monthly price per subscriber ($)',8],['fee','App store and payment fees (%)',15,1],['newSubs','New subscribers per month',40],['churn','Subscribers who cancel each month (%)',6,1],['costs','Monthly costs: hosting, tools, store fees ($)',100]],
+  run:v=>{const net=v.price*(1-v.fee/100);if(net<=0)return{bad:'Fees take the whole price. Raise the price.'};
+   let s=0;for(let i=0;i<12;i++)s=s*(1-v.churn/100)+v.newSubs;const s12=Math.round(s),inc=S.a.income||0;
+   return{rows:[['You keep per subscriber each month',f(net)],['Subscribers after 12 months',s12.toLocaleString('en-US')],['Monthly revenue after 12 months',f(s12*net)],['Monthly profit after 12 months',f(s12*net-v.costs)],['Subscribers needed to break even',Math.ceil(v.costs/net).toLocaleString('en-US')],inc?['Subscribers needed for your income goal ('+f(inc)+')',Math.ceil((v.costs+inc)/net).toLocaleString('en-US')]:null,['Average value of one subscriber',v.churn>0?f(net/(v.churn/100)):'Set a cancel rate above 0']],
+    notes:[v.churn>0?'At this cancel rate, your subscriber count levels off around '+Math.round(v.newSubs/(v.churn/100)).toLocaleString('en-US')+'.':'']}}},
+ svc:{title:'Pricing your time',intro:'A service sells your hours. Check that your price and client count fit the time you have.',
+  fields:[['rate','Price per client per month ($)',400],['hpc','Hours you spend per client each month',10],['clients','Clients you expect',3],['costs','Monthly costs: tools, travel, software ($)',30]],
+  run:v=>{const inc=S.a.income||0,avail=Math.round((S.a.hours||0)*4.33),need=v.clients*v.hpc;
+   return{rows:[['Monthly income after costs',f(v.rate*v.clients-v.costs)],['Your effective hourly rate',v.hpc>0?f(v.rate/v.hpc)+' per hour':'Set hours above 0'],inc?['Clients needed for your income goal ('+f(inc)+')',v.rate>0?Math.ceil((inc+v.costs)/v.rate):'Set a price above 0']:null,['Hours per month this takes',need+' of about '+avail+' you said you have']],
+    notes:[need>avail?'This needs more hours than you have. Raise your price or take fewer clients.':'']}}},
+ con:{title:'Audience funnel',intro:'Courses and paid communities sell to an audience you build first. Work out how big it needs to be.',
+  fields:[['audience','Audience size: followers or contacts',500],['join','Audience who join your email list or waitlist (%)',10,1],['buy','List members who buy (%)',5,1],['price','Price ($)',99],['launches','Launches per year',2],['costs','Monthly costs: platform, email tools ($)',30]],
+  run:v=>{const list=Math.round(v.audience*v.join/100),buyers=Math.floor(list*v.buy/100),rev=buyers*v.price,inc=S.a.income||0,per=v.price*(v.join/100)*(v.buy/100)*v.launches/12;
+   return{rows:[['Email list or waitlist size',list.toLocaleString('en-US')],['Buyers per launch',buyers],['Revenue per launch',f(rev)],['Average monthly profit',f(rev*v.launches/12-v.costs)],inc?['Audience needed for your income goal ('+f(inc)+')',per>0?Math.ceil((inc+v.costs)/per).toLocaleString('en-US'):'Set the rates above 0']:null],
+    notes:['Typical rates: 5 to 15 percent of an audience joins a list, and 1 to 5 percent of a list buys.']}}}
+};
+const LISTS={
+ online:{title:'Selling online',items:['Pick where you will sell: your own store, a marketplace, or an app store','Read the platform’s rules, fees, and age requirements','Set up payments and test a real purchase end to end','Write a clear product page with photos, a demo, or a preview','Add a privacy policy, refund policy, and contact details','Set up simple analytics so you can see visits and sales','Choose one traffic channel (social, search, or communities) and post every week','Collect your first 5 reviews and show them on your page']},
+ local:{title:'Local launch',items:['Define your service area and how far you will travel','Create a Google Business Profile with photos, hours, and prices','Check local licences, permits, and insurance','Make a simple flyer or card with one clear offer','Contact or visit 20 local prospects in person','Set up a way to take bookings and payments','Ask every customer for a review and a referral','Track where each new customer heard about you']}
+};
+let dirty={assess:false,tools:new Set(),plans:new Set()},saveTimer=null,saveChain=Promise.resolve(),saveStatus='';
 function setStatus(t){if(t!==undefined)saveStatus=t;const el=$('#status');if(el)el.textContent=saveStatus}
-function mark(kind,id){if(!user)return;if(kind==='plans')dirty.plans.add(id);else dirty[kind]=true;setStatus('Saving…');clearTimeout(saveTimer);saveTimer=setTimeout(flush,600)}
+function mark(kind,id){if(!user)return;if(kind==='plans'||kind==='tools')dirty[kind].add(id);else dirty[kind]=true;setStatus('Saving…');clearTimeout(saveTimer);saveTimer=setTimeout(flush,600)}
 function flush(){clearTimeout(saveTimer);saveChain=saveChain.then(doFlush);return saveChain}
-function finVal(k){if(S.fin[k]!=null)return S.fin[k];const pk=activeNiche();
- return {price:30,unit:10,fixed:0,units:20,startup:pk?pk.cost:(S.a.budget||0)}[k]}
 async function push(fn){try{const r=await fn();return !(r&&r.error)}catch(e){return false}}
 async function doFlush(){
  if(!user||!sb)return;
@@ -194,16 +223,15 @@ async function doFlush(){
  if(dirty.assess){dirty.assess=false;
   const ok=await push(()=>sb.from('assessments').upsert({user_id:uid,answers:S.a,completed:done()},{onConflict:'user_id'}));
   if(!ok){dirty.assess=true;failed=true}}
- if(dirty.fin){dirty.fin=false;
-  const row={user_id:uid};Object.keys(FINCOL).forEach(k=>{row[FINCOL[k]]=finVal(k)});
-  const ok=await push(()=>sb.from('finances').upsert(row,{onConflict:'user_id'}));
-  if(!ok){dirty.fin=true;failed=true}}
+ for(const id of [...dirty.tools]){dirty.tools.delete(id);
+  const ok=await push(()=>sb.from('tools').upsert({user_id:uid,tool_id:id,data:S.tools[id]||{}},{onConflict:'user_id,tool_id'}));
+  if(!ok){dirty.tools.add(id);failed=true}}
  for(const id of [...dirty.plans]){dirty.plans.delete(id);
   const p=S.plans[id];if(!p)continue;
   const ok=await push(()=>sb.from('plans').update({done_steps:p.done}).eq('user_id',uid).eq('niche_id',id));
   if(!ok){dirty.plans.add(id);failed=true}}
  if(failed){setStatus('Your latest change could not be saved. Retrying…');clearTimeout(saveTimer);saveTimer=setTimeout(flush,8000)}
- else if(!dirty.assess&&!dirty.fin&&!dirty.plans.size)setStatus('All changes saved.');
+ else if(!dirty.assess&&!dirty.tools.size&&!dirty.plans.size)setStatus('All changes saved.');
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&user)flush()});
 window.addEventListener('pagehide',()=>{if(user)flush()});
@@ -215,21 +243,21 @@ async function loadAll(){
   sb.from('profiles').select('display_name').eq('id',uid).maybeSingle(),
   sb.from('assessments').select('answers,completed').eq('user_id',uid).maybeSingle(),
   sb.from('plans').select('niche_id,is_active,done_steps').eq('user_id',uid),
-  sb.from('finances').select('price,unit_cost,fixed_costs,startup_cost,units').eq('user_id',uid).maybeSingle()
+  sb.from('tools').select('tool_id,data').eq('user_id',uid)
  ]),12000);
  for(const r of [p,a,pl,fi])if(r.error)throw r.error;
  profile=p.data||{display_name:null};
- S={a:(a.data&&a.data.answers)||{},fin:{},plans:{}};
+ S={a:(a.data&&a.data.answers)||{},tools:{},plans:{}};
  (pl.data||[]).forEach(r=>{S.plans[r.niche_id]={active:!!r.is_active,done:Array.isArray(r.done_steps)?r.done_steps:[]}});
- if(fi.data)Object.keys(FINCOL).forEach(k=>{const v=fi.data[FINCOL[k]];if(v!=null)S.fin[k]=Number(v)});
+ (fi.data||[]).forEach(r=>{if(r&&r.data&&typeof r.data==='object')S.tools[r.tool_id]=r.data});
  prune();
 }
-function resetState(){user=null;profile=null;S={a:{},fin:{},plans:{}};view='home';step=0;confirming=false;curUid=null;entering=false;
- clearTimeout(saveTimer);dirty={assess:false,fin:false,plans:new Set()};saveStatus=''}
+function resetState(){user=null;profile=null;S={a:{},tools:{},plans:{}};view='home';step=0;confirming=false;curUid=null;entering=false;
+ clearTimeout(saveTimer);dirty={assess:false,tools:new Set(),plans:new Set()};saveStatus=''}
 async function enterApp(u){
  if(entering)return;
  entering=true;user=u;curUid=u.id;mode='boot';render();
- try{await loadAll();mode='app';view='home';step=0}catch(e){mode='loaderror'}
+ try{await loadAll();mode='app';view=done()?'home':'assess';step=firstU()}catch(e){mode='loaderror'}
  entering=false;render();
 }
 async function onAuth(event,session){
@@ -357,26 +385,33 @@ async function resend(){
 /* ---------- app screens ---------- */
 const activeId=()=>Object.keys(S.plans).find(id=>S.plans[id].active)||null;
 const activeNiche=()=>{const id=activeId();return id?N.find(n=>n.id===id)||null:null};
+const focusNiche=()=>activeNiche()||(done()?ranked()[0].n:null);
+const chanKeys=()=>{const n=focusNiche();return !n?[]:n.c==='both'?['online','local']:[n.c==='local'?'local':'online']};
+const chanTitle=()=>{const k=chanKeys();return k.length>1?'Sales channels':k.length?LISTS[k[0]].title:''};
+const tval=(m,fd)=>{const t=S.tools['calc-'+m]||{};if(typeof t[fd[0]]==='number')return t[fd[0]];if(fd[2]!=null)return fd[2];const n=focusNiche();return n?n.cost:(S.a.budget||0)};
+const listDone=k=>{const t=S.tools['list-'+k];return t&&Array.isArray(t.done)?t.done:[]};
 const stepsDone=id=>(S.plans[id]?S.plans[id].done:[]).length;
 const confirmBar=()=>confirming?`<section class="card warn" role="group" aria-label="Confirm retake"><p style="margin:0"><strong>Clear all your answers and start over?</strong> Your launch plans and finances are kept.</p><div class="row" style="margin-top:12px"><button class="btn" data-act="retake-yes">Yes, start over</button><button class="btn ghost" data-act="retake-no">Keep my answers</button></div></section>`:'';
 function header(){
  const brand=`<div class="brand">${LOGO}Startly</div>`;
  if(mode!=='app'||!user)return brand;
- const cur=view==='detail'?'results':view;
- const tabs=[['home','Dashboard'],['assess','Assessment'],['results','Opportunities'],['plan','Launch plan'],['fin','Finances']];
+ const cur=view==='detail'?'results':view==='assess'?'home':view;
+ if(!done())return brand+`<div class="acct"><button type="button" class="btn ghost sm" data-act="logout">Log out</button></div>`;
+ const fn=focusNiche(),tabs=[['home','Overview'],['results','Matches'],['plan','Launch plan'],['calc',CALC[fn.m].title],['chan',chanTitle()]];
  const nm=(profile&&profile.display_name)||user.email||'';
  return brand+`<nav aria-label="Main">${tabs.map(([v,l])=>`<button type="button" data-go="${v}" aria-current="${cur===v?'page':'false'}">${l}</button>`).join('')}</nav><div class="acct"><span class="who" title="${esc(user.email||'')}">${esc(nm)}</span><button type="button" class="btn ghost sm" data-act="logout">Log out</button></div>`;
 }
 function home(){
- const d=done(),n=answered(),total=flow().length,act=activeNiche(),first=profile&&profile.display_name,back=n>0||Object.keys(S.plans).length>0||Object.keys(S.fin).length>0,nx=!d?1:(!act?2:3),B=i=>i===nx?'btn':'btn ghost';
- return confirmBar()+`<section class="hero"><p class="tag">Built for first-time founders aged 18 and older</p><h1>${first?(back?'Welcome back, ':'Welcome, ')+esc(first)+'.':(back?'Welcome back.':'Welcome to Startly.')}</h1><p class="sub">Four steps from a rough idea to a plan you can act on. Your progress is saved to your account.</p></section><section class="grid steps">
-<article class="card"><p class="muted">Step 1</p><h3>Assessment</h3><p class="muted">${d?'Complete. You can review or change your answers.':n?n+' of '+total+' questions answered.':'Questions about your money, time, skills, and market. The follow-up questions adapt to your answers.'}</p><div class="row"><button class="${B(1)}" data-go="assess">${d?'Review answers':n?'Continue assessment':'Start assessment'}</button>${n?'<button class="btn ghost" data-act="retake">Retake</button>':''}</div></article>
-<article class="card"><p class="muted">Step 2</p><h3>Opportunities</h3><p class="muted">${d?'Your top five business models, ranked by fit.':'Unlocks when you finish the assessment.'}</p><div class="row"><button class="${B(2)}" data-go="${d?'results':'assess'}">${d?'View opportunities':'Go to assessment'}</button></div></article>
-<article class="card"><p class="muted">Step 3</p><h3>Launch plan</h3><p class="muted">${act?esc(act.n)+': '+stepsDone(act.id)+' of '+act.k.length+' steps done.':'Pick an opportunity to get a week-by-week plan.'}</p><div class="row"><button class="${B(3)}" data-go="${act?'plan':(d?'results':'assess')}">${act?'Open plan':(d?'Choose an opportunity':'Go to assessment')}</button></div></article>
-<article class="card"><p class="muted">Step 4</p><h3>Finances</h3><p class="muted">Model start-up cost, profit per sale, and break-even with your own numbers.</p><div class="row"><button class="btn ghost" data-go="fin">Open finances</button></div></article></section>`}
+ const fn=focusNiche(),act=activeNiche(),first=profile&&profile.display_name,cm=CALC[fn.m],ck=chanKeys(),ldone=ck.reduce((t,k)=>t+listDone(k).length,0),ltot=ck.reduce((t,k)=>t+LISTS[k].items.length,0);
+ return confirmBar()+`<section class="hero"><p class="tag">Your plan</p><h1>${first?'Welcome back, '+esc(first)+'.':'Welcome back.'}</h1><p class="sub">${act?'You are building: '+esc(act.n)+'.':'Your top match is '+esc(fn.n)+'. Pick a launch plan to make it yours.'} These pages are set up for ${MD[fn.m].toLowerCase()} businesses that sell ${fn.c==='both'?'online and locally':fn.c==='local'?'locally':'online'}.</p></section><section class="grid steps">
+<article class="card"><h3>Matches</h3><p class="muted">Your top five business models, ranked by fit, with a summary.</p><div class="row"><button class="${act?'btn ghost':'btn'}" data-go="results">View matches</button></div></article>
+<article class="card"><h3>Launch plan</h3><p class="muted">${act?stepsDone(act.id)+' of '+act.k.length+' steps done.':'Choose one of your matches to get a week-by-week plan.'}</p><div class="row"><button class="${act?'btn':'btn ghost'}" data-go="${act?'plan':'results'}">${act?'Open plan':'Choose a match'}</button></div></article>
+<article class="card"><h3>${cm.title}</h3><p class="muted">${cm.intro}</p><div class="row"><button class="btn ghost" data-go="calc">Open ${cm.title.toLowerCase()}</button></div></article>
+<article class="card"><h3>${chanTitle()}</h3><p class="muted">${ldone} of ${ltot} launch tasks done.</p><div class="row"><button class="btn ghost" data-go="chan">Open checklist</button></div></article></section>
+<section class="card" style="margin-top:18px"><h3>Your answers</h3><p class="muted">Changing your answers updates your matches and the pages above. Retaking the assessment clears them and locks these pages until you finish again.</p><div class="row"><button class="btn ghost" data-go="assess">Review answers</button><button class="btn ghost" data-act="retake">Retake assessment</button></div></section>`}
 function OTH(q){const cur=S.a[q.k];return `<div class="oth"><input id="oth" type="text" maxlength="80" aria-label="Type your own answer" placeholder="Not listed? Type your own answer" value="${esc(cur==='other'?(S.a[q.k+'_text']||''):'')}"><button class="btn ghost" data-act="other">Use my answer</button></div>`}
 function assess(){const F=flow();if(step>=F.length)step=F.length-1;const q=F[step],O=optsOf(q),cur=S.a[q.k],last=step===F.length-1;
-return confirmBar()+`<section class="card"><p class="muted">${q.s} · Question ${step+1} of ${F.length}</p><div class="bar"><span style="width:${(step+1)/F.length*100}%"></span></div><h2 style="font-size:22px">${q.t}</h2><div class="opts">${O.o.map((o,j)=>`<button class="opt" aria-pressed="${cur===O.v[j]}" data-act="pick" data-v="${j}">${o}</button>`).join('')}</div>${q.oth?OTH(q):''}<div class="row">${step?'<button class="btn ghost" data-act="back">Back</button>':''}${cur!==undefined?`<button class="btn" data-act="next">${last?'See opportunities':'Next'}</button>`:''}</div></section>`}
+return confirmBar()+(done()?'':`<section class="hero" style="padding:8px 0 20px"><p class="tag">Start here</p><h2>Tell us about your business idea.</h2><p class="sub">Answer these questions to unlock your matches, a launch plan, and tools set up for your kind of business.</p></section>`)+`<section class="card"><p class="muted">${q.s} · Question ${step+1} of ${F.length}</p><div class="bar"><span style="width:${(step+1)/F.length*100}%"></span></div><h2 style="font-size:22px">${q.t}</h2><div class="opts">${O.o.map((o,j)=>`<button class="opt" aria-pressed="${cur===O.v[j]}" data-act="pick" data-v="${j}">${o}</button>`).join('')}</div>${q.oth?OTH(q):''}<div class="row">${step?'<button class="btn ghost" data-act="back">Back</button>':''}${cur!==undefined?`<button class="btn" data-act="next">${last?'See my matches':'Next'}</button>`:''}</div></section>`}
 function summary(top){
  const n=top.n,why=top.w.slice(0,2).join('. ');
  return `<section class="card"><h3>Your summary</h3><p class="muted">Built from your answers and your top match. It is a planning aid, not advice.</p><p class="gap"><strong>Best fit:</strong> ${n.n}, with a fit score of ${top.s}/100.${why?' '+esc(why)+'.':''}</p><p class="gap"><strong>Main risk:</strong> ${n.r}</p><p class="gap" style="margin-bottom:4px"><strong>This week:</strong></p><ol style="color:var(--mut);margin:0;padding-left:20px">${n.k.slice(0,3).map(t=>`<li>${t}</li>`).join('')}</ol></section>`}
@@ -389,24 +424,27 @@ return `<h2>${n.n}</h2><p class="muted">${n.d}${r?' Fit score: '+r.s+'/100.':''}
 function plan(){const n=activeNiche();
  if(!n)return `<section class="card"><h2>No launch plan yet</h2><p class="muted">Choose one of your top opportunities to build its plan.</p><div class="row"><button class="btn" data-go="${done()?'results':'assess'}">${done()?'View opportunities':'Go to assessment'}</button></div></section>`;
  const W=[[0,1],[2,3],[4],[5]],P=S.plans[n.id],dn=P.done.length,others=Object.keys(S.plans).filter(id=>!S.plans[id].active&&N.find(x=>x.id===id));
- return `<h2>${n.n}</h2><p class="muted">${dn} of ${n.k.length} steps complete · target first sales within ${n.L} days</p><div class="bar"><span style="width:${dn/n.k.length*100}%"></span></div><section class="card"><h3>Before you spend money</h3><p class="muted">Finish the first two steps and speak with at least 10 people who would buy this. If most say no, change the niche before you invest.</p></section>${W.map((ix,w)=>`<section class="card"><h3>Week ${w+1}</h3>${ix.map(i=>`<label class="step"><input type="checkbox" data-act="chk" data-v="${i}" ${P.done.includes(i)?'checked':''}><span>${n.k[i]}</span></label>`).join('')}</section>`).join('')}<div class="row"><button class="btn ghost" data-go="fin">Model the numbers</button><button class="btn ghost" data-act="open" data-v="${n.id}">View details</button><button class="btn ghost" data-go="${done()?'results':'assess'}">Choose a different opportunity</button></div>${others.length?`<section class="card" style="margin-top:24px"><h3>Your other plans</h3><p class="muted">Your progress on these is kept.</p>${others.map(id=>{const o=N.find(x=>x.id===id);return `<div class="step" style="cursor:default;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>${o.n} <span class="muted">(${stepsDone(id)} of ${o.k.length} done)</span></span><button class="btn ghost sm" data-act="choose" data-v="${id}">Switch to this plan</button></div>`}).join('')}</section>`:''}`}
-function fin(){const I=(k,l)=>`<label class="f"><span>${l}</span><input type="number" min="0" max="${FINMAX[k]}" step="any" inputmode="decimal" data-fin="${k}" value="${finVal(k)}"></label>`;
- return `<h2>Finances</h2><p class="muted">Replace the sample values with your own numbers. Amounts are in USD.</p><section class="card"><div class="grid">${I('price','Price per sale')}${I('unit','Cost per sale (materials, delivery, fees)')}${I('fixed','Fixed costs per month (software, insurance, ads)')}${I('startup','Start-up cost (one time)')}${I('units','Sales you expect per month')}</div><div class="row"><button class="btn ghost" data-act="finreset">Reset to suggested values</button></div></section><section class="card" id="out"></section><p class="note">Based only on the inputs above. Taxes, loan interest, and seasonal swings are not included.</p>`}
-function calc(){const o=$('#out');if(!o)return;const price=finVal('price'),unit=finVal('unit'),fixed=finVal('fixed'),units=finVal('units'),startup=finVal('startup'),inc=S.a.income||0,ppu=price-unit;
- if(ppu<=0){o.innerHTML='<p class="gap" style="margin:0">Each sale currently loses money. Raise the price or lower unit costs before you spend on marketing.</p>';return}
- const be=Math.ceil(fixed/ppu),tg=Math.ceil((fixed+inc)/ppu),pm=units*ppu-fixed,pay=pm>0?Math.ceil(startup/pm):null;
- o.innerHTML=`<div class="kv"><b>Profit per sale</b><span>${f(ppu)}</span><b>Sales per month to break even</b><span>${be}</span>${inc?`<b>Sales per month for your income goal (${f(inc)})</b><span>${tg}</span>`:''}<b>Monthly profit at ${units} sales</b><span>${f(pm)}</span><b>Months to recover start-up cost</b><span>${pay===null?'Not at this volume':pay+' months'}</span></div>${S.a.funding==='loan'?'<p class="muted" style="margin:16px 0 0">You plan to use a loan. Include interest and repayments in your fixed costs.</p>':''}`}
+ return `<h2>${n.n}</h2><p class="muted">${dn} of ${n.k.length} steps complete · target first sales within ${n.L} days</p><div class="bar"><span style="width:${dn/n.k.length*100}%"></span></div><section class="card"><h3>Before you spend money</h3><p class="muted">Finish the first two steps and speak with at least 10 people who would buy this. If most say no, change the niche before you invest.</p></section>${W.map((ix,w)=>`<section class="card"><h3>Week ${w+1}</h3>${ix.map(i=>`<label class="step"><input type="checkbox" data-act="chk" data-v="${i}" ${P.done.includes(i)?'checked':''}><span>${n.k[i]}</span></label>`).join('')}</section>`).join('')}<div class="row"><button class="btn ghost" data-go="calc">Model the numbers</button><button class="btn ghost" data-act="open" data-v="${n.id}">View details</button><button class="btn ghost" data-go="${done()?'results':'assess'}">Choose a different opportunity</button></div>${others.length?`<section class="card" style="margin-top:24px"><h3>Your other plans</h3><p class="muted">Your progress on these is kept.</p>${others.map(id=>{const o=N.find(x=>x.id===id);return `<div class="step" style="cursor:default;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>${o.n} <span class="muted">(${stepsDone(id)} of ${o.k.length} done)</span></span><button class="btn ghost sm" data-act="choose" data-v="${id}">Switch to this plan</button></div>`}).join('')}</section>`:''}`}
+function calcPage(){const fn=focusNiche(),m=fn.m,c=CALC[m];
+ const I=fd=>`<label class="f"><span>${fd[1]}</span><input type="number" min="0" max="${fd[3]?100:1e8}" step="any" inputmode="decimal" data-tool="${m}" data-k="${fd[0]}" value="${tval(m,fd)}"></label>`;
+ return `<p class="tag">${MD[m]}</p><h2>${c.title}</h2><p class="muted">${c.intro}${activeNiche()?'':' Based on your top match, '+esc(fn.n)+'. Choose a launch plan to change it.'}</p><section class="card"><div class="grid">${c.fields.map(I).join('')}</div><div class="row"><button class="btn ghost" data-act="calcreset">Reset to suggested values</button></div></section><section class="card" id="out" aria-live="polite"></section><p class="note">Planning estimates in USD, based only on the inputs above. Taxes, loan interest, and seasonal swings are not included.</p>`}
+function paintCalc(){const o=$('#out'),fn=focusNiche();if(!o||!fn)return;const c=CALC[fn.m],v={};c.fields.forEach(fd=>{v[fd[0]]=tval(fn.m,fd)});const r=c.run(v);
+ if(r.bad){o.innerHTML=`<p class="gap" style="margin:0">${r.bad}</p>`;return}
+ o.innerHTML=`<div class="kv">${r.rows.filter(Boolean).map(([k,x])=>`<b>${esc(k)}</b><span>${esc(x)}</span>`).join('')}</div>${(r.notes||[]).filter(Boolean).map(t=>`<p class="muted" style="margin:16px 0 0">${esc(t)}</p>`).join('')}${S.a.funding==='loan'?'<p class="muted" style="margin:16px 0 0">You plan to use a loan. Include repayments in your monthly costs.</p>':''}`}
+function chanPage(){const ks=chanKeys();
+ return `<p class="tag">${ks.length>1?'Online and local':ks[0]==='local'?'Local':'Online'}</p><h2>${chanTitle()}</h2><p class="muted">Launch tasks for how ${esc(focusNiche().n.toLowerCase())} reaches customers. Tick them off as you go.</p>${ks.map(k=>{const L=LISTS[k],d=listDone(k);return `<section class="card"><h3>${L.title} <span class="muted" style="font-size:15px;font-weight:400">· ${d.length} of ${L.items.length}</span></h3>${L.items.map((t,i)=>`<label class="step"><input type="checkbox" data-act="tick" data-v="${k}|${i}" ${d.includes(i)?'checked':''}><span>${t}</span></label>`).join('')}</section>`}).join('')}`}
 
 /* ---------- render ---------- */
-function appView(){return ({home,assess,results,detail,plan,fin}[view]||home)()}
+function appView(){return ({home,assess,results,detail,plan,calc:calcPage,chan:chanPage}[view]||home)()}
 function render(keep){
  if(mode==='app'&&!user)mode='auth';
+ if(mode==='app'&&!done()&&view!=='assess'){view='assess';step=firstU()}
  const ae=document.activeElement,fk=keep&&ae&&ae.dataset&&ae.dataset.act?ae.dataset.act+'|'+(ae.dataset.v||''):null;
  $('#hdr').innerHTML=header();
  const V={boot:bootView,auth:authView,recovery:recoveryView,loaderror:loadErrView,app:appView}[mode]||bootView;
  $('#app').innerHTML=V();
  setStatus();
- if(mode==='app'&&view==='fin')calc();
+ if(mode==='app'&&view==='calc')paintCalc();
  if(!keep){window.scrollTo(0,0);try{$('#app').focus({preventScroll:true})}catch(e){}}
  else if(fk){const el=[...document.querySelectorAll('[data-act]')].find(x=>x.dataset.act+'|'+(x.dataset.v||'')===fk);if(el)try{el.focus({preventScroll:true})}catch(e){}}
 }
@@ -448,14 +486,16 @@ document.addEventListener('click',e=>{
  if(act==='open'){focusId=v;view='detail';render();return}
  if(act==='choose'){choosePlan(v);return}
  if(act==='chk'){const id=activeId(),i=+v;if(!id)return;const d=S.plans[id].done,k=d.indexOf(i);if(k>=0)d.splice(k,1);else{d.push(i);d.sort((x,y)=>x-y)}mark('plans',id);render(true);return}
- if(act==='finreset'){S.fin={};mark('fin');render(true);return}
+ if(act==='calcreset'){const m=focusNiche().m;S.tools['calc-'+m]={};mark('tools','calc-'+m);render(true);return}
+ if(act==='tick'){const [k,i]=v.split('|'),id='list-'+k;if(!LISTS[k])return;const t=S.tools[id]=S.tools[id]&&Array.isArray(S.tools[id].done)?S.tools[id]:{done:[]},j=t.done.indexOf(+i);if(j>=0)t.done.splice(j,1);else{t.done.push(+i);t.done.sort((x,y)=>x-y)}mark('tools',id);render(true);return}
 });
 document.addEventListener('input',e=>{
  const t=e.target;
  if(t.matches&&t.matches('#f-login input[name=email],#f-signup input[name=email],#f-forgot input[name=email]')){authEmail=t.value.trim();return}
- const k=t.dataset&&t.dataset.fin;if(!k||mode!=='app'||!user)return;
- let n=parseFloat(t.value);if(!isFinite(n)||n<0)n=0;if(n>FINMAX[k])n=FINMAX[k];
- S.fin[k]=n;mark('fin');calc();
+ const m=t.dataset&&t.dataset.tool,k=t.dataset&&t.dataset.k;if(!m||!CALC[m]||mode!=='app'||!user)return;
+ const fd=CALC[m].fields.find(x=>x[0]===k);if(!fd)return;
+ let n=parseFloat(t.value);if(!isFinite(n)||n<0)n=0;const mx=fd[3]?100:1e8;if(n>mx)n=mx;
+ const id='calc-'+m;S.tools[id]=Object.assign({},S.tools[id],{[k]:n});mark('tools',id);paintCalc();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='oth'){e.preventDefault();const b=document.querySelector('[data-act="other"]');if(b)b.click()}});
 function submitForm(form){
