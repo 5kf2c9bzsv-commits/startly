@@ -91,6 +91,7 @@ footer{font-size:12px;color:var(--mut);padding-bottom:40px;border-top:1px solid 
 const SB_URL='https://myyqbqnkxflqwpykfsnn.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im15eXFicW5reGZscXdweWtmc25uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NTIwNDcsImV4cCI6MjExMTQyODA0N30.ln2SJc3wq9s6C24YPLShxVZQQAJBgF4gqM38R8wAK4Y';
 const REDIR=/^https?:$/.test(location.protocol)?location.origin+location.pathname:undefined;
+const USER_RE=/^[a-z0-9_]{3,20}$/;
 const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const $=s=>document.querySelector(s);
 const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -240,7 +241,7 @@ window.addEventListener('pagehide',()=>{if(user)flush()});
 async function loadAll(){
  const uid=user.id;
  const [p,a,pl,fi]=await withTimeout(Promise.all([
-  sb.from('profiles').select('display_name').eq('id',uid).maybeSingle(),
+  sb.from('profiles').select('display_name,username').eq('id',uid).maybeSingle(),
   sb.from('assessments').select('answers,completed').eq('user_id',uid).maybeSingle(),
   sb.from('plans').select('niche_id,is_active,done_steps').eq('user_id',uid),
   sb.from('tools').select('tool_id,data').eq('user_id',uid)
@@ -286,7 +287,7 @@ function errText(e){
  if(/already registered|already been registered/i.test(m))return 'An account with this email already exists. Try logging in instead.';
  if(st===429||/rate limit|too many/i.test(m))return 'Too many attempts. Wait a minute, then try again.';
  if(/failed to fetch|networkerror|load failed|timeout/i.test(m)||(e&&e.name==='AuthRetryableFetchError'))return NETMSG;
- if(/database error saving new user/i.test(m))return 'We could not create your account. Check your details and try again.';
+ if(/database error saving new user/i.test(m))return 'We could not create your account. That username may have just been taken, so try another.';
  if(/same password|different from the old/i.test(m))return 'Choose a password you have not used before.';
  if(/password/i.test(m)&&/(short|least|weak|characters)/i.test(m))return 'Choose a longer, stronger password (at least 8 characters).';
  return 'Something went wrong. Please try again.';
@@ -307,12 +308,12 @@ function authView(){
   const c=authSent.kind==='confirm';
   body=`<h2 style="font-size:24px">Check your email</h2><p class="muted">${c?'We sent a confirmation link to':'If an account exists for'} <strong>${esc(authSent.email)}</strong>${c?'. Open it to activate your account, then log in.':', we sent a link to reset your password.'}</p><p class="hint">It can take a few minutes. Check your spam folder too.</p><div id="extra">${c?'<button type="button" class="link" data-act="resend">Resend the email</button>':''}</div>${n}<button type="button" class="btn wide" data-act="tab" data-v="login">Back to log in</button>`;
  }else if(authTab==='forgot'){
-  body=`<h2 style="font-size:24px">Reset your password</h2><p class="muted">Enter your email and we will send you a reset link.</p><form id="f-forgot" novalidate><label class="f"><span>Email</span><input name="email" type="email" autocomplete="email" required value="${esc(authEmail)}"></label>${n}<button class="btn wide" type="button" data-act="submit">Send reset link</button><p class="alt"><button type="button" class="link" data-act="tab" data-v="login">Back to log in</button></p></form>`;
+  body=`<h2 style="font-size:24px">Reset your password</h2><p class="muted">Enter your email and we will send you a reset link.</p><form id="f-forgot" novalidate><label class="f"><span>Email on your account</span><input name="email" type="email" autocomplete="email" required value="${esc(/@/.test(authEmail)?authEmail:'')}"></label>${n}<button class="btn wide" type="button" data-act="submit">Send reset link</button><p class="alt"><button type="button" class="link" data-act="tab" data-v="login">Back to log in</button></p></form>`;
  }else{
   const su=authTab==='signup';
   body=`<div class="seg" role="group" aria-label="Log in or create an account"><button type="button" data-act="tab" data-v="login" aria-pressed="${!su}">Log in</button><button type="button" data-act="tab" data-v="signup" aria-pressed="${su}">Create account</button></div>`+
-  (su?`<form id="f-signup" novalidate><label class="f"><span>First name (optional)</span><input name="first_name" type="text" maxlength="60" autocomplete="given-name"></label><label class="f"><span>Email</span><input name="email" type="email" autocomplete="email" required value="${esc(authEmail)}"></label>${pwField('password','new-password','Password','minlength="8"')}<p class="hint">At least 8 characters.</p>${dobField()}<p class="hint">You must be 18 or older to use Startly.</p>${n}<div id="extra"></div><button class="btn wide" type="button" data-act="submit">Create account</button></form>`
-  :`<form id="f-login" novalidate><label class="f"><span>Email</span><input name="email" type="email" autocomplete="email" required value="${esc(authEmail)}"></label>${pwField('password','current-password','Password')}${n}<div id="extra"></div><button class="btn wide" type="button" data-act="submit">Log in</button><p class="alt"><button type="button" class="link" data-act="tab" data-v="forgot">Forgot password?</button></p></form>`);
+  (su?`<form id="f-signup" novalidate><label class="f"><span>Username</span><input name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required value="${esc(/@/.test(authEmail)?'':authEmail.toLowerCase())}"></label><p class="hint">3 to 20 characters: lowercase letters, numbers and underscores. Each username can only be used once.</p><label class="f"><span>First name (optional)</span><input name="first_name" type="text" maxlength="60" autocomplete="given-name"></label><label class="f"><span>Email</span><input name="email" type="email" autocomplete="email" required value="${esc(/@/.test(authEmail)?authEmail:'')}"></label><p class="hint">Private. Only used to confirm your account and reset your password.</p>${pwField('password','new-password','Password','minlength="8"')}<p class="hint">At least 8 characters.</p>${dobField()}<p class="hint">You must be 18 or older to use Startly.</p>${n}<div id="extra"></div><button class="btn wide" type="button" data-act="submit">Create account</button></form>`
+  :`<form id="f-login" novalidate><label class="f"><span>Username or email</span><input name="login" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required value="${esc(authEmail)}"></label>${pwField('password','current-password','Password')}${n}<div id="extra"></div><button class="btn wide" type="button" data-act="submit">Log in</button><p class="alt"><button type="button" class="link" data-act="tab" data-v="forgot">Forgot password?</button></p></form>`);
  }
  return `<div class="auth">${pitch()}<section class="card" style="margin:0">${body}</section></div>`;
 }
@@ -320,20 +321,36 @@ function recoveryView(){return `<div class="auth"><section class="pitch"><h1>Cho
 function loadErrView(){return `<section class="card"><h2>We could not load your saved progress</h2><p class="muted">This is usually a connection problem. Nothing has been changed or lost.</p><div class="row"><button class="btn" data-act="retryload">Try again</button><button class="btn ghost" data-act="logout">Log out</button></div></section>`}
 
 async function doLogin(form){
- const el=form.elements,email=el.email.value.trim(),password=el.password.value;authEmail=email;
- if(!EMAIL_RE.test(email))return showMsg('bad','Enter a valid email address.');
+ const el=form.elements,id=el.login.value.trim(),password=el.password.value;authEmail=id;
+ if(!id)return showMsg('bad','Enter your username or email.');
  if(!password)return showMsg('bad','Enter your password.');
+ const isEmail=id.includes('@');
+ if(isEmail&&!EMAIL_RE.test(id))return showMsg('bad','Enter a valid email address, or your username.');
+ if(!isEmail&&!USER_RE.test(id.toLowerCase()))return showMsg('bad','Username or password is incorrect.');
  setBusy(form,true,'Logging in…');
  try{
-  const {data,error}=await withTimeout(sb.auth.signInWithPassword({email,password}),15000);
-  if(error){showMsg('bad',errText(error));if(/email not confirmed/i.test(error.message||'')){const x=$('#extra');if(x)x.innerHTML='<button type="button" class="link" data-act="resend">Resend the confirmation email</button>'}return}
-  if(data&&data.session)await onAuth('SIGNED_IN',data.session);
+  if(isEmail){
+   const {data,error}=await withTimeout(sb.auth.signInWithPassword({email:id,password}),15000);
+   if(error){showMsg('bad',errText(error));if(/email not confirmed/i.test(error.message||'')){const x=$('#extra');if(x)x.innerHTML='<button type="button" class="link" data-act="resend">Resend the confirmation email</button>'}return}
+   if(data&&data.session)await onAuth('SIGNED_IN',data.session);
+   return;
+  }
+  const {data,error}=await withTimeout(sb.functions.invoke('login',{body:{username:id.toLowerCase(),password}}),15000);
+  if(data&&data.session){
+   const r=await withTimeout(sb.auth.setSession(data.session),15000);
+   if(r.error||!r.data||!r.data.session)return showMsg('bad','Something went wrong. Please try again.');
+   await onAuth('SIGNED_IN',r.data.session);return;
+  }
+  let code='invalid_credentials';
+  if(error){if(error.context&&typeof error.context.json==='function'){try{const j=await error.context.json();if(j&&j.error)code=j.error}catch(e){}}else code='network'}
+  showMsg('bad',code==='email_not_confirmed'?'Please confirm your email first. Check your inbox for the confirmation link.':code==='rate_limited'?'Too many attempts. Wait a minute, then try again.':code==='network'?NETMSG:'Username or password is incorrect.');
  }catch(err){showMsg('bad',errText(err))}
  finally{setBusy(form,false)}
 }
 async function doSignup(form){
- const el=form.elements,name=el.first_name.value.trim().slice(0,60),email=el.email.value.trim(),password=el.password.value,dd=+el.dob_d.value,mm=+el.dob_m.value,yy=+el.dob_y.value;authEmail=email;
+ const el=form.elements,uname=el.username.value.trim().toLowerCase(),name=el.first_name.value.trim().slice(0,60),email=el.email.value.trim(),password=el.password.value,dd=+el.dob_d.value,mm=+el.dob_m.value,yy=+el.dob_y.value;authEmail=email;
  if(!EMAIL_RE.test(email))return showMsg('bad','Enter a valid email address.');
+ if(!USER_RE.test(uname))return showMsg('bad','Choose a username of 3 to 20 characters, using only lowercase letters, numbers and underscores.');
  if(password.length<8)return showMsg('bad','Your password needs at least 8 characters.');
  if(!dd||!mm||!yy)return showMsg('bad','Pick your full date of birth: day, month, and year.');
  const born=new Date(yy,mm-1,dd);if(born.getDate()!==dd||born.getMonth()!==mm-1)return showMsg('bad','That date does not exist. Check the day and month.');
@@ -341,7 +358,10 @@ async function doSignup(form){
  const birth=yy+'-'+String(mm).padStart(2,'0')+'-'+String(dd).padStart(2,'0');
  setBusy(form,true,'Creating account…');
  try{
-  const meta={birth_date:birth};if(name)meta.display_name=name;
+  const av=await withTimeout(sb.rpc('username_available',{p_username:uname}),15000);
+  if(av.error){showMsg('bad',errText(av.error));return}
+  if(av.data!==true){showMsg('bad','That username is taken. Try another.');return}
+  const meta={birth_date:birth};meta.username=uname;if(name)meta.display_name=name;
   const {data,error}=await withTimeout(sb.auth.signUp({email,password,options:{data:meta,emailRedirectTo:REDIR}}),15000);
   if(error){showMsg('bad',errText(error));return}
   if(data&&data.session){await onAuth('SIGNED_IN',data.session);return}
@@ -398,7 +418,7 @@ function header(){
  const cur=view==='detail'?'results':view==='assess'?'home':view;
  if(!done())return brand+`<div class="acct"><button type="button" class="btn ghost sm" data-act="logout">Log out</button></div>`;
  const fn=focusNiche(),tabs=[['home','Overview'],['results','Matches'],['plan','Launch plan'],['calc',CALC[fn.m].title],['chan',chanTitle()]];
- const nm=(profile&&profile.display_name)||user.email||'';
+ const nm=(profile&&profile.username)||(profile&&profile.display_name)||user.email||'';
  return brand+`<nav aria-label="Main">${tabs.map(([v,l])=>`<button type="button" data-go="${v}" aria-current="${cur===v?'page':'false'}">${l}</button>`).join('')}</nav><div class="acct"><span class="who" title="${esc(user.email||'')}">${esc(nm)}</span><button type="button" class="btn ghost sm" data-act="logout">Log out</button></div>`;
 }
 function home(){
@@ -491,7 +511,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
  const t=e.target;
- if(t.matches&&t.matches('#f-login input[name=email],#f-signup input[name=email],#f-forgot input[name=email]')){authEmail=t.value.trim();return}
+ if(t.matches&&t.matches('#f-login input[name=login],#f-signup input[name=email],#f-forgot input[name=email]')){authEmail=t.value.trim();return}
  const m=t.dataset&&t.dataset.tool,k=t.dataset&&t.dataset.k;if(!m||!CALC[m]||mode!=='app'||!user)return;
  const fd=CALC[m].fields.find(x=>x[0]===k);if(!fd)return;
  let n=parseFloat(t.value);if(!isFinite(n)||n<0)n=0;const mx=fd[3]?100:1e8;if(n>mx)n=mx;
