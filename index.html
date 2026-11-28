@@ -286,7 +286,7 @@ function errText(e){
  if(/email not confirmed/i.test(m))return 'Please confirm your email first. Check your inbox for the confirmation link.';
  if(/already registered|already been registered/i.test(m))return 'An account with this email already exists. Try logging in instead.';
  if(st===429||/rate limit|too many/i.test(m))return 'Too many attempts. Wait a minute, then try again.';
- if(/failed to fetch|networkerror|load failed|timeout/i.test(m)||(e&&e.name==='AuthRetryableFetchError'))return NETMSG;
+ if(/fetch|network|load failed|timeout|timed out|connection|hostname|offline|cancel/i.test(m)||(e&&(e.name==='AuthRetryableFetchError'||e.status===0)))return NETMSG;
  if(/database error saving new user/i.test(m))return 'We could not create your account. That username may have just been taken, so try another.';
  if(/same password|different from the old/i.test(m))return 'Choose a password you have not used before.';
  if(/password/i.test(m)&&/(short|least|weak|characters)/i.test(m))return 'Choose a longer, stronger password (at least 8 characters).';
@@ -359,7 +359,7 @@ async function doSignup(form){
  setBusy(form,true,'Creating account…');
  try{
   const av=await withTimeout(sb.rpc('username_available',{p_username:uname}),15000);
-  if(av.error){showMsg('bad',errText(av.error));return}
+  if(av.error){showMsg('bad',av.status?errText(av.error):NETMSG);return}
   if(av.data!==true){showMsg('bad','That username is taken. Try another.');return}
   const meta={birth_date:birth};meta.username=uname;if(name)meta.display_name=name;
   const {data,error}=await withTimeout(sb.auth.signUp({email,password,options:{data:meta,emailRedirectTo:REDIR}}),15000);
